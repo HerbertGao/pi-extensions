@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.6.3
+
+### Patch Changes
+
+- [#435](https://github.com/HerbertGao/pi-extensions/pull/435) [`c804a68`](https://github.com/HerbertGao/pi-extensions/commit/c804a68c76dfd3950d5388ae6a58ae0ba286742d) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Vendor Impeccable 4.12.0 with engine 0.1.32, keeping local live-browser staging and exit init fixes.
+
 ## 0.6.2
 
 ### Patch Changes

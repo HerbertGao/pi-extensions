@@ -1,5 +1,16 @@
 # @herbertgao/pi-extensions
 
+## 2026.11.26
+
+### Patch Changes
+
+- [#432](https://github.com/HerbertGao/pi-extensions/pull/432) [`46f929e`](https://github.com/HerbertGao/pi-extensions/commit/46f929eda9e18b11f0b764957dd9614eeb349324) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin `pi-lens@4.5.3` and promote `@ast-grep/cli@0.51.3`. Retain caps are config keys and `0` removes a cap. `opaqueScan.nonWriterTools` can skip read-guard tree comparison for listed non-writing tools. Retained injections default on for `anthropic-messages`. Language servers refuse project roots above the home directory, and runner children left by a killed host can be reaped on the next session.
+
+- [#435](https://github.com/HerbertGao/pi-extensions/pull/435) [`c804a68`](https://github.com/HerbertGao/pi-extensions/commit/c804a68c76dfd3950d5388ae6a58ae0ba286742d) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled Antigravity bridge to 1.16.1, BTW to 0.65.0, caffeinate to 0.49.20, TypeSafe to 0.17.0, and Command Code provider to 0.8.8. Promote `@narumitw/pi-tui-kit` to `^0.75.0` for BTW and caffeinate. Pin Graphify PyPI `0.9.123` outside the npm aggregate.
+
+- Updated dependencies [[`c804a68`](https://github.com/HerbertGao/pi-extensions/commit/c804a68c76dfd3950d5388ae6a58ae0ba286742d)]:
+  - @herbertgao/pi-impeccable@0.6.3
+
 ## 2026.11.25
 
 ### Patch Changes
