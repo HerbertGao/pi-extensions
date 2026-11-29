@@ -34,7 +34,7 @@ THE SOFTWARE.
 
 ## `@narumitw/pi-caffeinate`
 
-The aggregate bundles [`@narumitw/pi-caffeinate`](https://github.com/narumiruna/pi-extensions/tree/main/packages/pi-caffeinate) version 0.49.16 under its original MIT license:
+The aggregate bundles [`@narumitw/pi-caffeinate`](https://github.com/narumiruna/pi-extensions/tree/main/packages/pi-caffeinate) version 0.49.20 under its original MIT license:
 
 MIT License
 
@@ -84,11 +84,11 @@ THE SOFTWARE.
 
 ## `@estebanforge/pi-antigravity-bridge`
 
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.16.0 under its original package name. The published npm release corresponds to git commit [`03b971988d9e48928b5f3e9ec48f76bb4864060f`](https://github.com/EstebanForge/pi-extensions/commit/03b971988d9e48928b5f3e9ec48f76bb4864060f). The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
+The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.16.1 under its original package name. npm publishes no gitHead for this release; the published tarball integrity is `sha512-e//kDXxp27JQdq0CyYGkEfGW36yp3kW/V/sbqXeYH4PK49GOu5KgyYbv6xOZcvezm0XDSN+KKeqVYqbN7FzsCA==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
 
 ## `pi-typesafe`
 
-The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.16.0 under its original MIT license:
+The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.17.0 under its original MIT license:
 
 MIT License
 
@@ -166,7 +166,7 @@ THE SOFTWARE.
 
 ## `pi-commandcode-provider`
 
-The aggregate bundles [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider) version 0.8.6 under its original MIT license. The imported npm package corresponds to upstream tag `v0.8.6` at commit [`c8c12bdc0984ca8b46f45cc02969560da46e00fe`](https://github.com/patlux/pi-commandcode-provider/commit/c8c12bdc0984ca8b46f45cc02969560da46e00fe). npm publishes no gitHead; the published tarball matches that tag.
+The aggregate bundles [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider) version 0.8.8 under its original MIT license. npm publishes no gitHead for this release; the published tarball integrity is `sha512-lHn/4jhQr7DizqFIJZnrHiuUb33hmXNF5AnvZsmz5n8t4z7mt1iML/bZz5E4yGRdv8YWrjCd7ihHO2BxVBjywQ==`.
 
 MIT License
 
@@ -196,4 +196,4 @@ The aggregate bundles [`pi-provider-qoder`](https://github.com/simonsmh/pi-provi
 
 ## `@herbertgao/pi-impeccable`
 
-The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.11.1` at commit `2fc5e1459efbbf06d92c7306517c286bf12490cf`, under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.
+The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.12.0` at commit `e8bb44356318379e054dc61c46b1340060945d4f` (tag `skill-v4.12.0`), under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.
