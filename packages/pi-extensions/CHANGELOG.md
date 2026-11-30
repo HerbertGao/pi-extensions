@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.11.27
+
+### Patch Changes
+
+- [#437](https://github.com/HerbertGao/pi-extensions/pull/437) [`ef45555`](https://github.com/HerbertGao/pi-extensions/commit/ef45555cdd35b0550ab66d57a1a7a2edf0757bfb) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump the bundled Antigravity bridge to 1.17.1 and fast-mode to 0.2.0. The bridge drops the display-only replay wrapper from model tool catalogs; fast-mode publishes Effect 4.1.5 in its bundle.
+
+- Updated dependencies [[`ef45555`](https://github.com/HerbertGao/pi-extensions/commit/ef45555cdd35b0550ab66d57a1a7a2edf0757bfb)]:
+  - @herbertgao/pi-cc-extensions@1.0.23
+
 ## 2026.11.26
 
 ### Patch Changes
