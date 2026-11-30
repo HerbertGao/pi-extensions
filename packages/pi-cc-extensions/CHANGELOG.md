@@ -1,5 +1,11 @@
 # @herbertgao/pi-cc-extensions
 
+## 1.0.24-local.1
+
+### Patch Changes
+
+- [#437](https://github.com/HerbertGao/pi-extensions/pull/437) [`ef45555`](https://github.com/HerbertGao/pi-extensions/commit/ef45555cdd35b0550ab66d57a1a7a2edf0757bfb) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Replay upstream pi-cc-extensions 1.0.24: footer git stats stop refreshing the index during concurrent git work, and fullscreen prompt-editor clicks align with the `❯` prefix while keeping local mouse and editor-slot policies.
+
 ## 1.0.23-local.1
 
 ### Patch Changes
