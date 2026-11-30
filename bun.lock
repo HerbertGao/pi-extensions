@@ -67,18 +67,18 @@
     },
     "packages/pi-extensions": {
       "name": "@herbertgao/pi-extensions",
-      "version": "2026.11.25",
+      "version": "2026.11.26",
       "dependencies": {
         "@ast-grep/cli": "0.51.3",
         "@ast-grep/napi": "^0.51.0",
         "@dietrichgebert/ponytail": "5.3.3",
-        "@estebanforge/pi-antigravity-bridge": "1.16.1",
+        "@estebanforge/pi-antigravity-bridge": "1.17.1",
         "@estebanforge/pi-ask-shared": "^0.1.7",
         "@estebanforge/pi-tui-dialogs": "^0.1.3",
         "@herbertgao/pi-agency": "0.1.5",
         "@herbertgao/pi-bark": "0.2.2",
         "@herbertgao/pi-cc-extensions": "1.0.23-local.1",
-        "@herbertgao/pi-impeccable": "0.6.2",
+        "@herbertgao/pi-impeccable": "0.6.3",
         "@herbertgao/pi-inline-skill-commands": "0.2.0",
         "@herbertgao/pi-subagents": "0.26.3-local.2",
         "@herbertgao/sol-pi": "0.4.3",
@@ -90,7 +90,7 @@
         "@narumitw/pi-btw": "0.65.0",
         "@narumitw/pi-caffeinate": "0.49.20",
         "@narumitw/pi-tui-kit": "^0.75.0",
-        "@pi-plugins/fast-mode": "0.1.16",
+        "@pi-plugins/fast-mode": "0.2.0",
         "@shikijs/cli": "^4.0.2",
         "@tifan/pi-copy-response": "0.2.7",
         "@tifan/pi-handoff": "2.2.2",
@@ -140,7 +140,7 @@
     },
     "packages/pi-impeccable": {
       "name": "@herbertgao/pi-impeccable",
-      "version": "0.6.2",
+      "version": "0.6.3",
     },
     "packages/pi-inline-skill-commands": {
       "name": "@herbertgao/pi-inline-skill-commands",
@@ -381,7 +381,7 @@
 
     "@earendil-works/pi-tui": ["@earendil-works/pi-tui@1.5.0", "", { "dependencies": { "get-east-asian-width": "1.6.0", "marked": "18.0.11", "marked-cjk-friendly": "0.1.2" } }, "sha512-56KqrDVeLF18k+syppVbT35Ai1opbM44ot+sL7O3K40CaWwXCiwOpqEFugDBAILtAhseZh6uYIuYxPPOJHLFAA=="],
 
-    "@estebanforge/pi-antigravity-bridge": ["@estebanforge/pi-antigravity-bridge@1.16.1", "", { "dependencies": { "@estebanforge/pi-ask-shared": "^0.1.7", "@estebanforge/pi-tui-dialogs": "^0.1.3", "@modelcontextprotocol/sdk": "^1.31.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "^1.5.1" }, "optionalPeers": ["@earendil-works/pi-coding-agent"] }, "sha512-e//kDXxp27JQdq0CyYGkEfGW36yp3kW/V/sbqXeYH4PK49GOu5KgyYbv6xOZcvezm0XDSN+KKeqVYqbN7FzsCA=="],
+    "@estebanforge/pi-antigravity-bridge": ["@estebanforge/pi-antigravity-bridge@1.17.1", "", { "dependencies": { "@estebanforge/pi-ask-shared": "^0.1.7", "@estebanforge/pi-tui-dialogs": "^0.1.3", "@modelcontextprotocol/sdk": "^1.31.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "^1.5.1" }, "optionalPeers": ["@earendil-works/pi-coding-agent"] }, "sha512-3yGapqpKRiDxYlDAo3d1R9Uxrar4xwtABuzXlit0e02IE5OEOOCDJwoPKG4ol7mtfCMADw3OVf5GGXEfuy11Ew=="],
 
     "@estebanforge/pi-ask-shared": ["@estebanforge/pi-ask-shared@0.1.7", "", {}, "sha512-8AdmZ6QqkPEhEPC2416shb5k68mrjpMj5CTtSmWAr1NKXgmfrb0OUfANVbq+ITK6BR/62UE0XjDBmowQeK27PA=="],
 
@@ -553,7 +553,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.77.0", "", { "os": "win32", "cpu": "x64" }, "sha512-+teyvPDZ2RjUvo+SuCqS/UhaJl1QtdW5fWT5NJTV61V5MIuIS90Db9LixmtEGvXixyttiK62P96MSu3UlpviBw=="],
 
-    "@pi-plugins/fast-mode": ["@pi-plugins/fast-mode@0.1.16", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-nrKi0adf7XKLEEewHN1EQRtX3hgPLnzbCfXiDcCbR++DzSZgi2Vt76yLqyff8OMDhdv23/edJnObLXHBXyWhzA=="],
+    "@pi-plugins/fast-mode": ["@pi-plugins/fast-mode@0.2.0", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-wfG74je46fu0WUvtYXTpbLBxtzzEPmsifHVSofdnk5BACTdtrhsFtFAYo9Lq3wmKWHBOT6oppnOgJmAaO5UQIQ=="],
 
     "@protobufjs/aspromise": ["@protobufjs/aspromise@1.1.2", "", {}, "sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ=="],
 

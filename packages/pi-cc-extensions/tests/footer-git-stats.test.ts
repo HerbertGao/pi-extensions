@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -61,6 +61,18 @@ test("binary files and filenames resembling refs do not affect line sums", async
 	write("HEAD", "changed\n");
 	write("binary.dat", "\0changed\nextra\n");
 	assert.deepEqual(await readGitStats(cwd, "working"), { add: 1, del: 1, status: "!" });
+});
+
+test("readGitStats does not refresh or lock .git/index", async (t) => {
+	const { cwd } = repository(t);
+	const indexPath = join(cwd, ".git/index");
+	const before = statSync(indexPath, { bigint: true });
+	// Force a stat mismatch so git would rewrite .git/index without --no-optional-locks.
+	utimesSync(join(cwd, "source.txt"), 1_000_000, 1_000_000);
+	assert.deepEqual(await readGitStats(cwd, "working"), { add: 0, del: 0 });
+	const after = statSync(indexPath, { bigint: true });
+	assert.equal(after.ino, before.ino);
+	assert.equal(after.mtimeNs, before.mtimeNs);
 });
 
 test("parseGitStatus maps porcelain to Starship-style symbols", () => {

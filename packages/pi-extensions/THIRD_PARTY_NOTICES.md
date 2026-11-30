@@ -84,7 +84,7 @@ THE SOFTWARE.
 
 ## `@estebanforge/pi-antigravity-bridge`
 
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.16.1 under its original package name. npm publishes no gitHead for this release; the published tarball integrity is `sha512-e//kDXxp27JQdq0CyYGkEfGW36yp3kW/V/sbqXeYH4PK49GOu5KgyYbv6xOZcvezm0XDSN+KKeqVYqbN7FzsCA==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
+The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.17.1 under its original package name. npm gitHead for this release is `4a15f0cea1517304c6799b809826f2ed11d45def`; the published tarball integrity is `sha512-3yGapqpKRiDxYlDAo3d1R9Uxrar4xwtABuzXlit0e02IE5OEOOCDJwoPKG4ol7mtfCMADw3OVf5GGXEfuy11Ew==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
 
 ## `pi-typesafe`
 

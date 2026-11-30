@@ -129,7 +129,7 @@ pi -e .              # 只跑一次，不改 settings.json
 
 ## 致谢
 
-- 基于 [`minuque/pi-cc-extensions`](https://github.com/minuque/pi-cc-extensions) 1.0.23（MIT），上游基线 [`da101063`](https://github.com/minuque/pi-cc-extensions/commit/da1010633077bfd14aed64b82c552909779725db)；保留本仓库的配置迁移与兼容性补丁。
+- 基于 [`minuque/pi-cc-extensions`](https://github.com/minuque/pi-cc-extensions) 1.0.24（MIT），上游基线 [`cbe1470`](https://github.com/minuque/pi-cc-extensions/commit/cbe1470693b8f1c4837e265edf1d2ba1aa935722)；保留本仓库的配置迁移与兼容性补丁。
 - Rich diff 改编自 [`MasuRii/pi-tool-display`](https://github.com/MasuRii/pi-tool-display)（MIT）；详见 [`extensions/renderer/tool/diff/ATTRIBUTION.md`](./extensions/renderer/tool/diff/ATTRIBUTION.md)。
 
 ## 许可证
