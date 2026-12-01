@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.0
+
+### Patch Changes
+
+- [#440](https://github.com/HerbertGao/pi-extensions/pull/440) [`e938fac`](https://github.com/HerbertGao/pi-extensions/commit/e938fac861c5a12c50b602c5909aa06b9b134d7f) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump the bundled Antigravity bridge to 1.17.2 and fast-mode to 0.2.1. The bridge exposes Pi builtin MCP and tool-search tools to agy and tightens compaction with parked turns. Pin Graphify PyPI `0.9.124` outside the npm aggregate.
+
+- Updated dependencies [[`e938fac`](https://github.com/HerbertGao/pi-extensions/commit/e938fac861c5a12c50b602c5909aa06b9b134d7f)]:
+  - @herbertgao/pi-impeccable@0.6.4
+
 ## 2026.11.27
 
 ### Patch Changes
