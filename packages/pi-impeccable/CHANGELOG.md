@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.7.0
+
+### Minor Changes
+
+- [#443](https://github.com/HerbertGao/pi-extensions/pull/443) [`0d1ef40`](https://github.com/HerbertGao/pi-extensions/commit/0d1ef40a9c207f90043d30b7949b38805f219234) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Vendor Impeccable 4.13.0 with engine 0.1.34. Critique and audit persistence use separate metadata files so page text never enters shell commands, and critiques can compare findings against the last saved snapshot. Local live-browser staging and exit init fixes are preserved.
+
 ## 0.6.4
 
 ### Patch Changes

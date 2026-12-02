@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.1
+
+### Patch Changes
+
+- [#443](https://github.com/HerbertGao/pi-extensions/pull/443) [`0d1ef40`](https://github.com/HerbertGao/pi-extensions/commit/0d1ef40a9c207f90043d30b7949b38805f219234) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin pi-provider-qoder 0.6.16 so the offline static model fallback matches the current Qoder catalog after upstream model renames and removals.
+
+- Updated dependencies [[`0d1ef40`](https://github.com/HerbertGao/pi-extensions/commit/0d1ef40a9c207f90043d30b7949b38805f219234)]:
+  - @herbertgao/pi-impeccable@0.7.0
+
 ## 2026.12.0
 
 ### Patch Changes
