@@ -67,7 +67,7 @@
     },
     "packages/pi-extensions": {
       "name": "@herbertgao/pi-extensions",
-      "version": "2026.11.27",
+      "version": "2026.12.0",
       "dependencies": {
         "@ast-grep/cli": "0.51.3",
         "@ast-grep/napi": "^0.51.0",
@@ -78,7 +78,7 @@
         "@herbertgao/pi-agency": "0.1.5",
         "@herbertgao/pi-bark": "0.2.2",
         "@herbertgao/pi-cc-extensions": "1.0.24-local.1",
-        "@herbertgao/pi-impeccable": "0.6.3",
+        "@herbertgao/pi-impeccable": "0.6.4",
         "@herbertgao/pi-inline-skill-commands": "0.2.0",
         "@herbertgao/pi-subagents": "0.26.3-local.2",
         "@herbertgao/sol-pi": "0.4.3",
@@ -113,7 +113,7 @@
         "pi-commandcode-provider": "0.8.8",
         "pi-lens": "4.5.3",
         "pi-next-cue": "1.0.8",
-        "pi-provider-qoder": "0.6.15",
+        "pi-provider-qoder": "0.6.16",
         "pi-typesafe": "0.17.0",
         "pi-web-access": "0.48.0",
         "pidusage": "^4.0.1",
@@ -140,7 +140,7 @@
     },
     "packages/pi-impeccable": {
       "name": "@herbertgao/pi-impeccable",
-      "version": "0.6.3",
+      "version": "0.6.4",
     },
     "packages/pi-inline-skill-commands": {
       "name": "@herbertgao/pi-inline-skill-commands",
@@ -1295,7 +1295,7 @@
 
     "pi-next-cue": ["pi-next-cue@1.0.8", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": ">=1.2.0" } }, "sha512-GjVBAEINsd/2bp1aVhTTSOHnSkDeuKW4JEu1wuTNPh5VIa1D/jUUPyVRsE54AlazTN4w644xtR6V7GCKORYgVg=="],
 
-    "pi-provider-qoder": ["pi-provider-qoder@0.6.15", "", {}, "sha512-AYWDBCToL36DRyL7ADwkWECzDFEPOX3REYh2+GwAlB+fm3nZgTLRMhzhGnK0t0R4L8arUt5/MW8VK9l6POdt5Q=="],
+    "pi-provider-qoder": ["pi-provider-qoder@0.6.16", "", {}, "sha512-bqv5f6RVhnJSU2UBTlGSE6nBajFj4m3FDw9uuNQe51Idbeqlvj1eAS7hb4vaNhXSkzg/leu2RvdXYON8X+I8xQ=="],
 
     "pi-typesafe": ["pi-typesafe@0.17.0", "", { "dependencies": { "@typesafe-ai/sdk": "^0.7.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.85.1 <2", "@earendil-works/pi-tui": ">=0.85.1 <2", "typebox": "*" }, "optionalPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui"] }, "sha512-sfavRcKTmitgYXzYrTQrTvdX0As26z/gkXAGRXclQEfmA6t8ryBQ3jg/tT8cNID+4PbFxc/Z2lnM2XXsyUJOuA=="],
 
