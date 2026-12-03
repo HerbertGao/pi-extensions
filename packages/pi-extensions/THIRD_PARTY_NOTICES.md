@@ -84,11 +84,11 @@ THE SOFTWARE.
 
 ## `@estebanforge/pi-antigravity-bridge`
 
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.17.2 under its original package name. npm gitHead for this release is `28b0a52605013ad31943ed352ed76c8e06ae61ed`; the published tarball integrity is `sha512-iE3x2sQJMursWRQPzxus4iq4OJc7WiZHD/uoq/scGpoqgwseZO+fftohBesNtWLMtOoCN+1feHVM9Xi/GNvpqQ==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
+The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.19.0 under its original package name. npm gitHead for this release is `be23713f920f5ac33b6090e3d2e1982fbf3f452a`; the published tarball integrity is `sha512-y5T/P4TbyljSBJrEC4imcWKBuLygT1nYbWxhT0gIwJ/psX4L4pnvQu/fvf1+LsqLyTj3RkyulevfEO92PjT8fA==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
 
 ## `pi-typesafe`
 
-The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.17.0 under its original MIT license:
+The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.18.0 under its original MIT license:
 
 MIT License
 
@@ -196,4 +196,4 @@ The aggregate bundles [`pi-provider-qoder`](https://github.com/simonsmh/pi-provi
 
 ## `@herbertgao/pi-impeccable`
 
-The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.13.0` at commit `ffa209d130a8f7dd46f63b461d26c7d3f0a32911` (tag `skill-v4.13.0`), under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.
+The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.13.1` at commit `1fa36c1d1b478d7bb3bc8ec51c9a5e94ce2e7b61` (tag `skill-v4.13.1`), under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.
