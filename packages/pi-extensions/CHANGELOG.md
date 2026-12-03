@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.2
+
+### Patch Changes
+
+- [#446](https://github.com/HerbertGao/pi-extensions/pull/446) [`aa8da98`](https://github.com/HerbertGao/pi-extensions/commit/aa8da98a84756c1106e65567ec750f64bb35fc38) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled Antigravity bridge to 1.19.0, TypeSafe to 0.18.0, and vendored Impeccable to 4.13.1 with engine 0.1.35. Pin Graphify PyPI `0.9.125` outside the npm aggregate.
+
+- Updated dependencies [[`aa8da98`](https://github.com/HerbertGao/pi-extensions/commit/aa8da98a84756c1106e65567ec750f64bb35fc38)]:
+  - @herbertgao/pi-impeccable@0.7.1
+
 ## 2026.12.1
 
 ### Patch Changes
