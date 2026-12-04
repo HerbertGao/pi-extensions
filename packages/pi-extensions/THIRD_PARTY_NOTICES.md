@@ -84,7 +84,7 @@ THE SOFTWARE.
 
 ## `@estebanforge/pi-antigravity-bridge`
 
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.19.0 under its original package name. npm gitHead for this release is `be23713f920f5ac33b6090e3d2e1982fbf3f452a`; the published tarball integrity is `sha512-y5T/P4TbyljSBJrEC4imcWKBuLygT1nYbWxhT0gIwJ/psX4L4pnvQu/fvf1+LsqLyTj3RkyulevfEO92PjT8fA==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
+The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.20.0 under its original package name. npm gitHead for this release is `9866030dd74fbfb1b9ed8e11bf75119ece27f4b5`; the published tarball integrity is `sha512-FXSHNdSAoWff60KeqmyzlCoHMZV2Hk41M+MscWVVQlm9Ge49O3zRISe0Y/5hywYcEntvZlpCW+t+Kt/UW49hvQ==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
 
 ## `pi-typesafe`
 
@@ -166,7 +166,7 @@ THE SOFTWARE.
 
 ## `pi-commandcode-provider`
 
-The aggregate bundles [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider) version 0.8.8 under its original MIT license. npm publishes no gitHead for this release; the published tarball integrity is `sha512-lHn/4jhQr7DizqFIJZnrHiuUb33hmXNF5AnvZsmz5n8t4z7mt1iML/bZz5E4yGRdv8YWrjCd7ihHO2BxVBjywQ==`.
+The aggregate bundles [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider) version 0.8.9 under its original MIT license. npm publishes no gitHead for this release; the published tarball integrity is `sha512-uoC91kObxhuNeuDSpiMvNUfhQE3Mb6zk8+0/We0iwG9Z8jlQjbYrny4fya8H231ZhoCYuZlRx4EvNSyi5ENs5g==`.
 
 MIT License
 
@@ -196,4 +196,4 @@ The aggregate bundles [`pi-provider-qoder`](https://github.com/simonsmh/pi-provi
 
 ## `@herbertgao/pi-impeccable`
 
-The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.13.1` at commit `1fa36c1d1b478d7bb3bc8ec51c9a5e94ce2e7b61` (tag `skill-v4.13.1`), under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.
+The aggregate bundles [`@herbertgao/pi-impeccable`](https://github.com/HerbertGao/pi-extensions/tree/master/packages/pi-impeccable), vendored from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) release `4.13.2` at commit `179c3919db60d1b097268e241c96cd198698a929` (tag `skill-v4.13.2`), under the Apache License 2.0. `scripts/live-browser.js` includes two local fixes: a staged removal stays in the live DOM, and a one-minute exit clears the live init flag so a later inject can start. The bundled child package includes the complete upstream `LICENSE` and `NOTICE.md`, including its third-party attributions.

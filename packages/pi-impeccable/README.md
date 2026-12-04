@@ -1,6 +1,6 @@
 # @herbertgao/pi-impeccable
 
-The [Impeccable](https://github.com/pbakaus/impeccable) design skill for [Pi](https://pi.dev/), vendored from the official `4.13.1` Pi skill payload (`skill-v4.13.1`). It provides design steering, critique, audit, and deterministic anti-pattern detection without an installer, background service, or global skill directory.
+The [Impeccable](https://github.com/pbakaus/impeccable) design skill for [Pi](https://pi.dev/), vendored from the official `4.13.2` Pi skill payload (`skill-v4.13.2`). It provides design steering, critique, audit, and deterministic anti-pattern detection without an installer, background service, or global skill directory.
 
 ## Install
 
@@ -27,7 +27,7 @@ Upstream `pin` and `unpin` only discover skill installations in project harness 
 
 ## Updates and provenance
 
-This package vendors the official Pi payload from annotated tag [`skill-v4.13.1`](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.1) at commit [`1fa36c1d1b478d7bb3bc8ec51c9a5e94ce2e7b61`](https://github.com/pbakaus/impeccable/commit/1fa36c1d1b478d7bb3bc8ec51c9a5e94ce2e7b61). npm publishes no gitHead for `impeccable@4.13.1`; tarball integrity is `sha512-8A0pEM8kn0m5bKMtZvxg3DpfAA6yEktGNLb+A/wOiSPH/2FmwxskHP88VaOPWfSx5lbyiOtZs9K1Zz6moCS8pQ==`. `scripts/live-browser.js` has two local fixes on top of that release: Go still cleans edit markers on the live selection, but it no longer detaches a staged removal, so Undo and Discard can restore the hidden node. A user exit still keeps Live down for a minute, and that early return clears the live init flag so a later inject on the same page can start. The launcher pins engine `0.1.35`. Updates are reviewed and released through this repository rather than the upstream auto-updater.
+This package vendors the official Pi payload from annotated tag [`skill-v4.13.2`](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.2) at commit [`179c3919db60d1b097268e241c96cd198698a929`](https://github.com/pbakaus/impeccable/commit/179c3919db60d1b097268e241c96cd198698a929). npm publishes no gitHead for `impeccable@4.13.2`; tarball integrity is `sha512-vlbVctIjRex8r3YUxmFQr0EwLbLAURFuz/BS5m7WIoQ5T8YZgjqETllWuyQY391noUAJQemIvUOqGfOCr/UNEw==`. `scripts/live-browser.js` has two local fixes on top of that release: Go still cleans edit markers on the live selection, but it no longer detaches a staged removal, so Undo and Discard can restore the hidden node. A user exit still keeps Live down for a minute, and that early return clears the live init flag so a later inject on the same page can start. The launcher pins engine `0.1.36`. Updates are reviewed and released through this repository rather than the upstream auto-updater.
 
 ## License
 
