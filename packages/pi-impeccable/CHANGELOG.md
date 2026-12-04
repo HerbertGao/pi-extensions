@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.7.2
+
+### Patch Changes
+
+- [#449](https://github.com/HerbertGao/pi-extensions/pull/449) [`4f087a1`](https://github.com/HerbertGao/pi-extensions/commit/4f087a15e53f801075a5e2ec716381d9ffd7fb66) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled Antigravity bridge to 1.20.0, Command Code provider to 0.8.9, and vendored Impeccable to 4.13.2 with engine 0.1.36. Pin Graphify PyPI `0.9.126` outside the npm aggregate.
+
 ## 0.7.1
 
 ### Patch Changes
