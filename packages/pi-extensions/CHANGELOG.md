@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.4
+
+### Patch Changes
+
+- [#452](https://github.com/HerbertGao/pi-extensions/pull/452) [`603ed0a`](https://github.com/HerbertGao/pi-extensions/commit/603ed0a2fef528c11425edc69861fc036061f9dd) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.20.1 so Windows child-process spawns no longer flash a visible console window under console-less hosts such as pi-web.
+
 ## 2026.12.3
 
 ### Patch Changes
