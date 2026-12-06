@@ -2,4 +2,4 @@
 "@herbertgao/pi-extensions": patch
 ---
 
-Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.20.1 so Windows child-process spawns no longer flash a visible console window under console-less hosts such as pi-web.
+Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.20.2 and `pi-typesafe` to 0.19.0. Pin optional Graphify PyPI `graphifyy` to 0.9.127 outside the npm aggregate.
