@@ -129,7 +129,7 @@ pi -e .              # one run, does not edit settings.json
 
 ## Credits
 
-- Based on [`minuque/pi-cc-extensions`](https://github.com/minuque/pi-cc-extensions) 1.0.24 (MIT), upstream baseline [`cbe1470`](https://github.com/minuque/pi-cc-extensions/commit/cbe1470693b8f1c4837e265edf1d2ba1aa935722), with this repository's configuration migration and compatibility patches retained.
+- Based on [`minuque/pi-cc-extensions`](https://github.com/minuque/pi-cc-extensions) 1.0.25 (MIT), upstream baseline [`8f29d2f`](https://github.com/minuque/pi-cc-extensions/commit/8f29d2f4ce3c8b6dcae1261cf5c976ff86ee68df), with this repository's configuration migration and compatibility patches retained.
 - Rich diffs are adapted from [`MasuRii/pi-tool-display`](https://github.com/MasuRii/pi-tool-display) (MIT). See [`extensions/renderer/tool/diff/ATTRIBUTION.md`](./extensions/renderer/tool/diff/ATTRIBUTION.md).
 
 ## License
