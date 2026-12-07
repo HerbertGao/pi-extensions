@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.5
+
+### Patch Changes
+
+- [#455](https://github.com/HerbertGao/pi-extensions/pull/455) [`f5b724b`](https://github.com/HerbertGao/pi-extensions/commit/f5b724bb7a4a49690fde179384655e9cafbcd6bf) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.21.2 and `pi-typesafe` to 0.19.0. Replay `@herbertgao/pi-cc-extensions` onto upstream 1.0.25. Pin optional Graphify PyPI `graphifyy` to 0.9.127 outside the npm aggregate.
+
+- Updated dependencies [[`f5b724b`](https://github.com/HerbertGao/pi-extensions/commit/f5b724bb7a4a49690fde179384655e9cafbcd6bf)]:
+  - @herbertgao/pi-cc-extensions@1.0.25
+
 ## 2026.12.4
 
 ### Patch Changes
