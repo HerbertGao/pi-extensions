@@ -1,6 +1,6 @@
 {
 	"name": "@herbertgao/pi-cc-extensions",
-	"version": "1.0.24-local.1",
+	"version": "1.0.25-local.1",
 	"license": "MIT",
 	"description": "A Pi productivity suite with Claude Code-style UI, context inspection, and agent/session references",
 	"type": "module",
@@ -74,10 +74,10 @@
 	},
 	"x-upstream": {
 		"package": "pi-cc-extensions",
-		"version": "1.0.24",
-		"reviewedVersion": "1.0.24",
+		"version": "1.0.25",
+		"reviewedVersion": "1.0.25",
 		"repository": "https://github.com/minuque/pi-cc-extensions",
-		"commit": "cbe1470693b8f1c4837e265edf1d2ba1aa935722",
+		"commit": "8f29d2f4ce3c8b6dcae1261cf5c976ff86ee68df",
 		"trackVersion": true
 	}
 }

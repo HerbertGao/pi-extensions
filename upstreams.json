@@ -16,7 +16,7 @@
     {
       "name": "pi-cc-extensions",
       "repository": "https://github.com/minuque/pi-cc-extensions",
-      "reviewedCommit": "cbe1470693b8f1c4837e265edf1d2ba1aa935722",
+      "reviewedCommit": "8f29d2f4ce3c8b6dcae1261cf5c976ff86ee68df",
       "watch": "npm"
     },
     {

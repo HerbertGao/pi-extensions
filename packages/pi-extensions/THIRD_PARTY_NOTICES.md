@@ -84,11 +84,11 @@ THE SOFTWARE.
 
 ## `@estebanforge/pi-antigravity-bridge`
 
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.20.1 under its original package name. npm gitHead for this release is `ffc7f93d68f2ab5703eb425c43da6b6a069e4a91`; the published tarball integrity is `sha512-Ui+XXdS8xF4B9F2jBUYuo8wxbLIci6mAfjU5J/90u4U0BMnhyoQLt5PAOEFT7RlvtyknT1I42FR0LcIz7FS99A==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
+The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.21.2 under its original package name. npm gitHead for this release is `9967aaf6add3deddbe3b1b70ce0caabf89ac1030`; the published tarball integrity is `sha512-UZJPhbx90g0d5GCxX2o22d0JwJ5ytL0n8VLl1+KG3qQHAT6ccUV3jz5apLemlzPWAYPB9DmB7XvasAxWADQupQ==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
 
 ## `pi-typesafe`
 
-The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.18.0 under its original MIT license:
+The aggregate bundles [`pi-typesafe`](https://github.com/DevMortimer/pi-typesafe) version 0.19.0 under its original MIT license:
 
 MIT License
 
