@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.6
+
+### Patch Changes
+
+- [#458](https://github.com/HerbertGao/pi-extensions/pull/458) [`af48acd`](https://github.com/HerbertGao/pi-extensions/commit/af48acd560ff0e786065f2b4ec38770d16b48921) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.21.3, `@pi-plugins/fast-mode` to 0.2.2, and `pi-lens` to 4.6.0. Pin optional Graphify PyPI `graphifyy` to 0.9.128 outside the npm aggregate.
+
 ## 2026.12.5
 
 ### Patch Changes
