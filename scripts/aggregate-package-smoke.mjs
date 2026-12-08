@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { PI_WEB_ACCESS_STRIPPED_MARKETING_ASSETS } from "./aggregate-bundle.mjs"
 import {
   findPublishedManifestDrift,
   parseJson,
@@ -169,6 +170,29 @@ try {
     throw new Error(
       "Packed aggregate still contains deprecated pi-titlebar-spinner files",
     )
+  }
+  for (const removed of [
+    "node_modules/pi-lens/",
+    "node_modules/pi-provider-qoder/",
+    "node_modules/pi-typesafe/",
+    "node_modules/@pi-plugins/fast-mode/",
+    "node_modules/@narumitw/pi-btw/",
+  ]) {
+    if (packed.files.some(({ path }) => path.includes(removed))) {
+      throw new Error(`Packed aggregate still contains removed ${removed}`)
+    }
+  }
+  for (const asset of PI_WEB_ACCESS_STRIPPED_MARKETING_ASSETS) {
+    if (
+      packed.files.some(
+        ({ path }) =>
+          path.includes("node_modules/pi-web-access/") && path.endsWith(asset),
+      )
+    ) {
+      throw new Error(
+        `Packed aggregate still contains pi-web-access marketing asset ${asset}`,
+      )
+    }
   }
   const tarballPath = join(stageDir, packed.filename)
   const installDir = join(stageDir, "install")
@@ -398,21 +422,14 @@ try {
       2,
     )}\n`,
   )
-  // Bundled providers must load offline: pin their model catalogs and skip
-  // their update checks so loading never reaches the network.
+  // Command Code must load offline: pin its model catalog so loading never
+  // reaches the network.
   const loaderEnv = {
-    PI_PROVIDER_QODER_SKIP_UPDATE_CHECK: "1",
     COMMANDCODE_MODELS_URL: "http://127.0.0.1:9/models",
     COMMANDCODE_MODELS_CACHE: commandCodeModelsCache,
     COMMANDCODE_MODELS_TIMEOUT_MS: "200",
   }
   const clearedEnvNames = [
-    "QODER_API_KEY",
-    "QODER_PERSONAL_ACCESS_TOKEN",
-    "QODER_PAT",
-    "QODERCN_API_KEY",
-    "QODERCN_PERSONAL_ACCESS_TOKEN",
-    "QODERCN_PAT",
     "COMMAND_CODE_API_KEY",
     "COMMANDCODE_API_KEY",
   ]
@@ -464,15 +481,8 @@ try {
     ["@tintinweb/pi-tasks/src/index.ts", "tools", "TaskStop"],
     ["@tintinweb/pi-tasks/src/index.ts", "tools", "TaskExecute"],
     ["@tintinweb/pi-tasks/src/index.ts", "commands", "tasks"],
-    ["@narumitw/pi-btw/dist/index.ts", "commands", "btw"],
     ["@narumitw/pi-caffeinate/dist/index.ts", "commands", "caffeinate"],
-    ["pi-lens/dist/index.js", "tools", "lens_diagnostics"],
-    ["pi-lens/dist/index.js", "tools", "pi_lens_activate_tools"],
-    ["pi-lens/dist/index.js", "commands", "lens-widget-toggle"],
     ["@estebanforge/pi-antigravity-bridge/extensions", "commands", "agy"],
-    ["pi-provider-qoder/dist/index.js", "commands", "qoder-usage"],
-    ["pi-typesafe/extensions/index.js", "commands", "typesafe"],
-    ["pi-typesafe/extensions/index.js", "tools", "typesafe_evaluate"],
     ["pi-commandcode-provider/index.ts", "commands", "commandcode-quota"],
     ["pi-commandcode-provider/index.ts", "commands", "commandcode-refresh"],
     ["pi-commandcode-provider/index.ts", "commands", "commandcode-status"],
@@ -487,21 +497,6 @@ try {
     if (!loaded?.[registry].has(name)) {
       throw new Error(`Packed ${relativePath} did not register ${name}`)
     }
-  }
-  const qoderEntry = resolve(
-    packageRoot,
-    "node_modules/pi-provider-qoder/dist/index.js",
-  )
-  const qoderProviders = result.runtime.pendingProviderRegistrations
-    .filter((registration) => registration.extensionPath === qoderEntry)
-    .map((registration) => registration.name)
-    .toSorted()
-  if (
-    JSON.stringify(qoderProviders) !== JSON.stringify(["qoder", "qoder-cn"])
-  ) {
-    throw new Error(
-      `Expected qoder and qoder-cn providers, got ${qoderProviders.join(", ")}`,
-    )
   }
   const bridgeEntry = resolve(
     packageRoot,
@@ -550,6 +545,14 @@ try {
     )
   }
   await runPiWebAccessRealSmoke({ webAccessEntry })
+  const webAccessRoot = join(packageRoot, "node_modules", "pi-web-access")
+  for (const asset of PI_WEB_ACCESS_STRIPPED_MARKETING_ASSETS) {
+    if (await pathExists(join(webAccessRoot, asset))) {
+      throw new Error(
+        `Installed pi-web-access still contains marketing asset ${asset}`,
+      )
+    }
+  }
 
   beginPhase("bundle-contracts")
   const bundled = new Set(packed.bundled)

@@ -42,16 +42,8 @@
       "repository": "https://github.com/juicesharp/rpiv-mono"
     },
     {
-      "package": "@narumitw/pi-btw",
-      "repository": "https://github.com/narumiruna/pi-extensions"
-    },
-    {
       "package": "@narumitw/pi-caffeinate",
       "repository": "https://github.com/narumiruna/pi-extensions"
-    },
-    {
-      "package": "@pi-plugins/fast-mode",
-      "repository": "https://github.com/k3dom/pi-plugins"
     },
     {
       "package": "@tifan/pi-copy-response",
@@ -74,16 +66,8 @@
       "repository": "https://github.com/tifandotme/pi-extensions"
     },
     {
-      "package": "pi-typesafe",
-      "repository": "https://github.com/DevMortimer/pi-typesafe"
-    },
-    {
       "package": "pi-next-cue",
       "repository": "https://github.com/ouzhenkun/pi-next-cue"
-    },
-    {
-      "package": "pi-lens",
-      "repository": "https://github.com/apmantza/pi-lens"
     },
     {
       "package": "pi-web-access",
@@ -92,10 +76,6 @@
     {
       "package": "@estebanforge/pi-antigravity-bridge",
       "repository": "https://github.com/EstebanForge/pi-extensions"
-    },
-    {
-      "package": "pi-provider-qoder",
-      "repository": "https://github.com/simonsmh/pi-provider-qoder"
     },
     {
       "package": "pi-commandcode-provider",

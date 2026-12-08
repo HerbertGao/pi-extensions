@@ -40,6 +40,22 @@ const nodeModulesDir = join(aggregateDir, "node_modules")
 const backupDir = join(aggregateDir, ".aggregate-node-modules-backup")
 const statePath = join(aggregateDir, ".aggregate-pack-state.json")
 const manifestBackupPath = join(aggregateDir, ".aggregate-package-backup.json")
+export const PI_WEB_ACCESS_STRIPPED_MARKETING_ASSETS = [
+  "pi-web-fetch-demo.mp4",
+  "banner.png",
+]
+
+export async function stripBundledPiWebAccessMarketingAssets(
+  installedNodeModules,
+) {
+  const webAccessDir = join(installedNodeModules, "pi-web-access")
+  await Promise.all(
+    PI_WEB_ACCESS_STRIPPED_MARKETING_ASSETS.map((file) =>
+      rm(join(webAccessDir, file), { force: true }),
+    ),
+  )
+}
+
 const PI_HOST_DEPENDENCIES = new Set([
   "@earendil-works/pi-agent-core",
   "@earendil-works/pi-ai",
@@ -264,6 +280,7 @@ async function buildMaterializedNodeModules(stageDir) {
     ),
     { recursive: true, force: true },
   )
+  await stripBundledPiWebAccessMarketingAssets(installedNodeModules)
 
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   return { manifest, nodeModules: installedNodeModules }
@@ -295,11 +312,16 @@ async function prepare() {
   }
 }
 
-const command = process.argv[2]
-if (command === "prepare") {
-  await prepare()
-} else if (command === "restore") {
-  await restore()
-} else {
-  throw new Error("Usage: aggregate-bundle.mjs <prepare|restore>")
+const isCliEntry =
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isCliEntry) {
+  const command = process.argv[2]
+  if (command === "prepare") {
+    await prepare()
+  } else if (command === "restore") {
+    await restore()
+  } else {
+    throw new Error("Usage: aggregate-bundle.mjs <prepare|restore>")
+  }
 }

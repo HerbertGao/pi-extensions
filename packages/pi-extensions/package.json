@@ -36,8 +36,6 @@
     "postpack": "node ../../scripts/aggregate-bundle.mjs restore"
   },
   "dependencies": {
-    "@ast-grep/cli": "0.51.3",
-    "@ast-grep/napi": "^0.51.0",
     "@dietrichgebert/ponytail": "5.3.3",
     "@estebanforge/pi-antigravity-bridge": "1.21.3",
     "@estebanforge/pi-ask-shared": "^0.1.7",
@@ -54,10 +52,8 @@
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@mozilla/readability": "^0.6.0",
     "@napi-rs/keyring": "^2.1.0",
-    "@narumitw/pi-btw": "0.65.0",
     "@narumitw/pi-caffeinate": "0.49.20",
     "@narumitw/pi-tui-kit": "^0.75.0",
-    "@pi-plugins/fast-mode": "0.2.2",
     "@shikijs/cli": "^4.0.2",
     "@tifan/pi-copy-response": "0.2.7",
     "@tifan/pi-handoff": "2.2.2",
@@ -65,7 +61,6 @@
     "@tifan/pi-recap": "0.4.8",
     "@tifan/pi-rename": "0.6.0",
     "@tintinweb/pi-tasks": "0.9.1",
-    "@typesafe-ai/sdk": "0.7.0",
     "ajv": "^8.20.0",
     "croner": "^10.0.1",
     "dbus-native": "^0.16.3",
@@ -78,18 +73,13 @@
     "nanoid": "^5.1.16",
     "p-limit": "^6.1.0",
     "pi-commandcode-provider": "0.8.9",
-    "pi-lens": "4.6.0",
     "pi-next-cue": "1.0.8",
-    "pi-provider-qoder": "0.6.16",
-    "pi-typesafe": "0.19.0",
     "pi-web-access": "0.48.0",
-    "pidusage": "^4.0.1",
     "promise.try": "^2.0.1",
     "turndown": "^7.2.5",
     "unbash": "4.0.10",
     "undici": "^8.12.4",
     "unpdf": "^1.6.2",
-    "vscode-jsonrpc": "^10.0.0",
     "ws": "^8.21.0",
     "zod": "^3.25.0 || ^4.0.0"
   },
@@ -100,9 +90,6 @@
     "@earendil-works/pi-tui": "*",
     "@sinclair/typebox": "*",
     "typebox": "*"
-  },
-  "optionalDependencies": {
-    "web-tree-sitter": "0.25.10"
   },
   "bundledDependencies": [
     "@dietrichgebert/ponytail",
@@ -115,9 +102,7 @@
     "@herbertgao/pi-subagents",
     "@herbertgao/sol-pi",
     "@juicesharp/rpiv-ask-user-question",
-    "@narumitw/pi-btw",
     "@narumitw/pi-caffeinate",
-    "@pi-plugins/fast-mode",
     "@tifan/pi-copy-response",
     "@tifan/pi-handoff",
     "@tifan/pi-mermaid-open",
@@ -126,10 +111,7 @@
     "@tintinweb/pi-tasks",
     "grok-mermaid",
     "pi-commandcode-provider",
-    "pi-lens",
     "pi-next-cue",
-    "pi-provider-qoder",
-    "pi-typesafe",
     "pi-web-access"
   ],
   "engines": {
@@ -152,16 +134,11 @@
       "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
       "./node_modules/@herbertgao/pi-bark/src/index.ts",
       "./node_modules/@herbertgao/pi-inline-skill-commands/src/index.ts",
-      "./node_modules/@narumitw/pi-btw/dist/index.ts",
       "./node_modules/@narumitw/pi-caffeinate/dist/index.ts",
-      "./node_modules/@pi-plugins/fast-mode/dist/index.mjs",
       "./node_modules/pi-next-cue/index.ts",
-      "./node_modules/pi-lens/dist/index.js",
       "./node_modules/pi-web-access/dist",
       "./node_modules/@estebanforge/pi-antigravity-bridge/extensions",
-      "./node_modules/pi-provider-qoder/dist/index.js",
       "./node_modules/pi-commandcode-provider/index.ts",
-      "./node_modules/pi-typesafe/extensions/index.js",
       "./extensions/clef.mjs"
     ],
     "themes": [
@@ -173,8 +150,7 @@
     "skills": [
       "./node_modules/@dietrichgebert/ponytail/skills",
       "./node_modules/@herbertgao/pi-impeccable/skills",
-      "./node_modules/@herbertgao/pi-subagents/skills",
-      "./node_modules/pi-lens/skills"
+      "./node_modules/@herbertgao/pi-subagents/skills"
     ]
   }
 }
