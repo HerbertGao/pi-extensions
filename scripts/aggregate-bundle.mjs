@@ -313,8 +313,7 @@ async function prepare() {
 }
 
 const isCliEntry =
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isCliEntry) {
   const command = process.argv[2]
   if (command === "prepare") {

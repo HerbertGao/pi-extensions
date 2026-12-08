@@ -429,10 +429,7 @@ try {
     COMMANDCODE_MODELS_CACHE: commandCodeModelsCache,
     COMMANDCODE_MODELS_TIMEOUT_MS: "200",
   }
-  const clearedEnvNames = [
-    "COMMAND_CODE_API_KEY",
-    "COMMANDCODE_API_KEY",
-  ]
+  const clearedEnvNames = ["COMMAND_CODE_API_KEY", "COMMANDCODE_API_KEY"]
   const previousEnv = new Map(
     [...Object.keys(loaderEnv), ...clearedEnvNames].map((name) => [
       name,
