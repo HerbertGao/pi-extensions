@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.7
+
+### Patch Changes
+
+- [#460](https://github.com/HerbertGao/pi-extensions/pull/460) [`94ae8d7`](https://github.com/HerbertGao/pi-extensions/commit/94ae8d7bbc5e0a239524e407db18b79ac490ff61) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Stop bundling pi-lens, pi-provider-qoder, @narumitw/pi-btw, @pi-plugins/fast-mode, and pi-typesafe in the aggregate installer. Install them with `pi install npm:<package>` when needed. Strip bundled pi-web-access marketing assets (demo video and banner image) during pack so search and fetch stay available with a smaller tarball.
+
 ## 2026.12.6
 
 ### Patch Changes
