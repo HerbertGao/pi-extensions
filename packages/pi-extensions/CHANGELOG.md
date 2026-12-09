@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.8
+
+### Patch Changes
+
+- [#463](https://github.com/HerbertGao/pi-extensions/pull/463) [`ab5b158`](https://github.com/HerbertGao/pi-extensions/commit/ab5b1588e9126771813b5cebb30c649d219db46e) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Stop bundling `@estebanforge/pi-antigravity-bridge` and `pi-commandcode-provider` in the aggregate installer. Install them with `pi install npm:<package>` when Antigravity (`agy` on the host) or Command Code models are needed.
+
 ## 2026.12.7
 
 ### Patch Changes
