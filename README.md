@@ -37,21 +37,19 @@ Per-model thinking levels are provided by Pi. This collection no longer bundles 
 
 These packages retain their original names and upstream maintainers. The aggregate package pins and bundles them; this repository does not fork or republish their source under `@herbertgao/*`.
 
-| Package                                                                                                    | Pinned version | Purpose                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------ |
-| [`@dietrichgebert/ponytail`](https://github.com/DietrichGebert/ponytail)                                   | `5.3.3`        | Minimal coding mode and maintenance skills.                                                            |
-| [`@juicesharp/rpiv-ask-user-question`](https://github.com/juicesharp/rpiv-mono)                            | `2.16.0`       | Structured user questionnaires.                                                                        |
-| [`@narumitw/pi-caffeinate`](https://github.com/narumiruna/pi-extensions)                                   | `0.49.20`      | Keep the computer awake during Pi agent runs.                                                          |
-| [`@tifan/pi-copy-response`](https://github.com/tifandotme/pi-extensions)                                   | `0.2.7`        | Pick and copy an assistant response.                                                                   |
-| [`@tifan/pi-handoff`](https://github.com/tifandotme/pi-extensions)                                         | `2.2.2`        | Session handoffs and queries.                                                                          |
-| [`@tifan/pi-mermaid-open`](https://github.com/tifandotme/pi-extensions)                                    | `0.2.2`        | Extract and open Mermaid diagrams.                                                                     |
-| [`@tifan/pi-recap`](https://github.com/tifandotme/pi-extensions)                                           | `0.4.8`        | Generate one-line session recaps.                                                                      |
-| [`@tifan/pi-rename`](https://github.com/tifandotme/pi-extensions)                                          | `0.6.0`        | Generate session names and rename Herdr.                                                               |
-| [`@tintinweb/pi-tasks`](https://github.com/tintinweb/pi-tasks)                                             | `0.9.1`        | Task lists and subagent task execution.                                                                |
-| [`@estebanforge/pi-antigravity-bridge`](https://www.npmjs.com/package/@estebanforge/pi-antigravity-bridge) | `1.21.3`       | Official `agy` CLI bridge for Antigravity/Gemini models (`antigravity/*`). Requires `agy` on the host. |
-| [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider)                             | `0.8.9`        | Command Code subscription models and `/login`.                                                         |
-| [`pi-next-cue`](https://www.npmjs.com/package/pi-next-cue)                                                 | `1.0.8`        | Predict the next prompt; Tab fills, Enter sends.                                                       |
-| [`pi-web-access`](https://github.com/nicobailon/pi-web-access)                                             | `0.48.0`       | Web search and content access.                                                                         |
+| Package                                                                         | Pinned version | Purpose                                          |
+| ------------------------------------------------------------------------------- | -------------- | ------------------------------------------------ |
+| [`@dietrichgebert/ponytail`](https://github.com/DietrichGebert/ponytail)        | `5.3.3`        | Minimal coding mode and maintenance skills.      |
+| [`@juicesharp/rpiv-ask-user-question`](https://github.com/juicesharp/rpiv-mono) | `2.16.0`       | Structured user questionnaires.                  |
+| [`@narumitw/pi-caffeinate`](https://github.com/narumiruna/pi-extensions)        | `0.49.20`      | Keep the computer awake during Pi agent runs.    |
+| [`@tifan/pi-copy-response`](https://github.com/tifandotme/pi-extensions)        | `0.2.7`        | Pick and copy an assistant response.             |
+| [`@tifan/pi-handoff`](https://github.com/tifandotme/pi-extensions)              | `2.2.2`        | Session handoffs and queries.                    |
+| [`@tifan/pi-mermaid-open`](https://github.com/tifandotme/pi-extensions)         | `0.2.2`        | Extract and open Mermaid diagrams.               |
+| [`@tifan/pi-recap`](https://github.com/tifandotme/pi-extensions)                | `0.4.8`        | Generate one-line session recaps.                |
+| [`@tifan/pi-rename`](https://github.com/tifandotme/pi-extensions)               | `0.6.0`        | Generate session names and rename Herdr.         |
+| [`@tintinweb/pi-tasks`](https://github.com/tintinweb/pi-tasks)                  | `0.9.1`        | Task lists and subagent task execution.          |
+| [`pi-next-cue`](https://www.npmjs.com/package/pi-next-cue)                      | `1.0.8`        | Predict the next prompt; Tab fills, Enter sends. |
+| [`pi-web-access`](https://github.com/nicobailon/pi-web-access)                  | `0.48.0`       | Web search and content access.                   |
 
 ## Companion tools
 

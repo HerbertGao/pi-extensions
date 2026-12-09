@@ -82,10 +82,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-## `@estebanforge/pi-antigravity-bridge`
-
-The aggregate bundles [`@estebanforge/pi-antigravity-bridge`](https://github.com/EstebanForge/pi-extensions/tree/main/packages/pi-antigravity-bridge) version 1.21.3 under its original package name. npm gitHead for this release is `122c191df8bff09db35d6c3245dfaa851eefb18c`; the published tarball integrity is `sha512-dIjwpd1Nq1iXmklbO6v0rT6phbI+8xeyFcedlWG5ESe/ptY3OX6Jj/OQEizp2Eg2xDSHR+RGZdOf3BYIr0XKVg==`. The published tarball includes the MIT `LICENSE` file (Copyright (c) 2026 EstebanForge). Using the provider requires the official `agy` CLI on the host machine; it is not bundled as an npm dependency.
-
 ## `@tintinweb/pi-tasks`
 
 The aggregate bundles [`@tintinweb/pi-tasks`](https://github.com/tintinweb/pi-tasks) version 0.9.1 under its original MIT license. The imported npm package corresponds to upstream commit [`c820715be1bf05db36d0739e88061b97b8c2c9d3`](https://github.com/tintinweb/pi-tasks/commit/c820715be1bf05db36d0739e88061b97b8c2c9d3).
@@ -119,32 +115,6 @@ The aggregate bundles [`pi-next-cue`](https://github.com/ouzhenkun/pi-next-cue) 
 MIT License
 
 Copyright (c) 2025 ouzhenkun
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-## `pi-commandcode-provider`
-
-The aggregate bundles [`pi-commandcode-provider`](https://github.com/patlux/pi-commandcode-provider) version 0.8.9 under its original MIT license. npm publishes no gitHead for this release; the published tarball integrity is `sha512-uoC91kObxhuNeuDSpiMvNUfhQE3Mb6zk8+0/We0iwG9Z8jlQjbYrny4fya8H231ZhoCYuZlRx4EvNSyi5ENs5g==`.
-
-MIT License
-
-Copyright (c) 2025 Pat Woz
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
