@@ -74,14 +74,6 @@
       "repository": "https://github.com/nicobailon/pi-web-access"
     },
     {
-      "package": "@estebanforge/pi-antigravity-bridge",
-      "repository": "https://github.com/EstebanForge/pi-extensions"
-    },
-    {
-      "package": "pi-commandcode-provider",
-      "repository": "https://github.com/patlux/pi-commandcode-provider"
-    },
-    {
       "package": "@tintinweb/pi-tasks",
       "repository": "https://github.com/tintinweb/pi-tasks"
     }

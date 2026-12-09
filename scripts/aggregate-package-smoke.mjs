@@ -177,6 +177,8 @@ try {
     "node_modules/pi-typesafe/",
     "node_modules/@pi-plugins/fast-mode/",
     "node_modules/@narumitw/pi-btw/",
+    "node_modules/@estebanforge/pi-antigravity-bridge/",
+    "node_modules/pi-commandcode-provider/",
   ]) {
     if (packed.files.some(({ path }) => path.includes(removed))) {
       throw new Error(`Packed aggregate still contains removed ${removed}`)
@@ -401,52 +403,7 @@ try {
   )
   const { loadExtensions } = await import(pathToFileURL(loaderPath))
   beginPhase("extension-registration-and-contracts")
-  const commandCodeModelsCache = join(stageDir, "commandcode-models.json")
-  await writeFile(
-    commandCodeModelsCache,
-    `${JSON.stringify(
-      {
-        version: 2,
-        models: [
-          {
-            id: "smoke-model",
-            name: "Smoke Model (CC)",
-            api: "openai-completions",
-            reasoning: false,
-            contextWindow: 8192,
-            maxTokens: 1024,
-          },
-        ],
-      },
-      null,
-      2,
-    )}\n`,
-  )
-  // Command Code must load offline: pin its model catalog so loading never
-  // reaches the network.
-  const loaderEnv = {
-    COMMANDCODE_MODELS_URL: "http://127.0.0.1:9/models",
-    COMMANDCODE_MODELS_CACHE: commandCodeModelsCache,
-    COMMANDCODE_MODELS_TIMEOUT_MS: "200",
-  }
-  const clearedEnvNames = ["COMMAND_CODE_API_KEY", "COMMANDCODE_API_KEY"]
-  const previousEnv = new Map(
-    [...Object.keys(loaderEnv), ...clearedEnvNames].map((name) => [
-      name,
-      process.env[name],
-    ]),
-  )
-  for (const name of clearedEnvNames) delete process.env[name]
-  Object.assign(process.env, loaderEnv)
-  let result
-  try {
-    result = await loadExtensions(extensionPaths, installDir)
-  } finally {
-    for (const [name, value] of previousEnv) {
-      if (value === undefined) delete process.env[name]
-      else process.env[name] = value
-    }
-  }
+  const result = await loadExtensions(extensionPaths, installDir)
   if (result.errors.length > 0) {
     throw new Error(
       `Aggregate extension load failed:\n${JSON.stringify(result.errors, null, 2)}`,
@@ -479,12 +436,6 @@ try {
     ["@tintinweb/pi-tasks/src/index.ts", "tools", "TaskExecute"],
     ["@tintinweb/pi-tasks/src/index.ts", "commands", "tasks"],
     ["@narumitw/pi-caffeinate/dist/index.ts", "commands", "caffeinate"],
-    ["@estebanforge/pi-antigravity-bridge/extensions", "commands", "agy"],
-    ["pi-commandcode-provider/index.ts", "commands", "commandcode-quota"],
-    ["pi-commandcode-provider/index.ts", "commands", "commandcode-refresh"],
-    ["pi-commandcode-provider/index.ts", "commands", "commandcode-status"],
-    ["pi-commandcode-provider/index.ts", "commands", "commandcode-endpoint"],
-    ["pi-commandcode-provider/index.ts", "commands", "commandcode-diagnostics"],
   ]
   for (const [relativePath, registry, name] of requiredRegistrations) {
     const entry = resolve(packageRoot, "node_modules", relativePath)
@@ -494,24 +445,6 @@ try {
     if (!loaded?.[registry].has(name)) {
       throw new Error(`Packed ${relativePath} did not register ${name}`)
     }
-  }
-  const bridgeEntry = resolve(
-    packageRoot,
-    "node_modules",
-    "@estebanforge",
-    "pi-antigravity-bridge",
-    "extensions",
-  )
-  const antigravityProviders = result.runtime.pendingProviderRegistrations
-    .filter((registration) => registration.extensionPath === bridgeEntry)
-    .map((registration) => registration.name)
-    .toSorted()
-  if (
-    JSON.stringify(antigravityProviders) !== JSON.stringify(["antigravity"])
-  ) {
-    throw new Error(
-      `Expected antigravity provider from pi-antigravity-bridge, got ${antigravityProviders.join(", ")}`,
-    )
   }
   const solPiEntry = resolve(
     packageRoot,
