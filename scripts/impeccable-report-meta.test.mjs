@@ -22,7 +22,7 @@ test("critique and audit references persist reports through --meta files", () =>
   )
   assert.match(
     critique,
-    /never put page text in a command/,
+    /never put page text in a shell command/,
     "critique must forbid shell-embedded page text",
   )
 
@@ -34,7 +34,7 @@ test("critique and audit references persist reports through --meta files", () =>
   )
   assert.match(
     audit,
-    /Page text such as the title never goes inside a shell command/,
+    /Never put page text such as the title inside a shell command/,
     "audit must forbid shell-embedded page text",
   )
 
