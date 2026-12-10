@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.9
+
+### Patch Changes
+
+- [#467](https://github.com/HerbertGao/pi-extensions/pull/467) [`8d4473d`](https://github.com/HerbertGao/pi-extensions/commit/8d4473d5df6218abefbc27397dbdb1ee70394e5b) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Vendored Impeccable advances to 4.13.6 with engine 0.1.40 and updated skill playbooks. Bump bundled `@narumitw/pi-caffeinate` to 0.49.21 and promote `@narumitw/pi-tui-kit` to `^0.76.0`. Pin optional Graphify PyPI `graphifyy` to 0.9.129 outside the npm aggregate.
+
+- Updated dependencies [[`8d4473d`](https://github.com/HerbertGao/pi-extensions/commit/8d4473d5df6218abefbc27397dbdb1ee70394e5b)]:
+  - @herbertgao/pi-impeccable@0.7.3
+
 ## 2026.12.8
 
 ### Patch Changes
