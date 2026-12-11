@@ -16,13 +16,13 @@
     {
       "name": "pi-cc-extensions",
       "repository": "https://github.com/minuque/pi-cc-extensions",
-      "reviewedCommit": "8f29d2f4ce3c8b6dcae1261cf5c976ff86ee68df",
+      "reviewedCommit": "9c06da222662a84b6cfafe8c33ef9bef6871b943",
       "watch": "npm"
     },
     {
       "name": "impeccable",
       "repository": "https://github.com/pbakaus/impeccable",
-      "reviewedCommit": "7575ff632afee3551a59b28d46ee08fefef07a62",
+      "reviewedCommit": "246123e2cff965b81ae1faafcacd793fb3fea470",
       "watch": "npm"
     },
     {
