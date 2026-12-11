@@ -1,5 +1,11 @@
 # @herbertgao/pi-cc-extensions
 
+## 1.0.26-local.1
+
+### Patch Changes
+
+- [#470](https://github.com/HerbertGao/pi-extensions/pull/470) [`8e4a883`](https://github.com/HerbertGao/pi-extensions/commit/8e4a8837e9051ca5e749c07b79f8c9d160dbf3c0) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Replay onto upstream pi-cc-extensions 1.0.26: footer subscription marks apply only to real subscription sign-ins, and default-mode tool rendering avoids lazy-shell re-entry stack overflows on Pi 1.6.0, while keeping local mouse policy and write-diff cooperation.
+
 ## 1.0.25-local.2
 
 ### Patch Changes
