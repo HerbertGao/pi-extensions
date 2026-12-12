@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.11
+
+### Patch Changes
+
+- [#473](https://github.com/HerbertGao/pi-extensions/pull/473) [`7e6d9df`](https://github.com/HerbertGao/pi-extensions/commit/7e6d9df2a0a97f5a7b3a8b50e2be98db73ce2fe8) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@tifan/pi-recap` to 0.5.0, which adds `/recap color`, `/recap spacing`, and `/recap persist` display options.
+
 ## 2026.12.10
 
 ### Patch Changes
