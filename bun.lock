@@ -48,7 +48,7 @@
     },
     "packages/pi-cc-extensions": {
       "name": "@herbertgao/pi-cc-extensions",
-      "version": "1.0.25-local.2",
+      "version": "1.0.26-local.1",
       "dependencies": {
         "@shikijs/cli": "^4.0.2",
         "grok-mermaid": "^0.2.2",
@@ -67,13 +67,13 @@
     },
     "packages/pi-extensions": {
       "name": "@herbertgao/pi-extensions",
-      "version": "2026.12.8",
+      "version": "2026.12.10",
       "dependencies": {
         "@dietrichgebert/ponytail": "5.3.3",
         "@herbertgao/pi-agency": "0.1.5",
         "@herbertgao/pi-bark": "0.2.2",
-        "@herbertgao/pi-cc-extensions": "1.0.25-local.2",
-        "@herbertgao/pi-impeccable": "0.7.2",
+        "@herbertgao/pi-cc-extensions": "1.0.26-local.1",
+        "@herbertgao/pi-impeccable": "0.7.4",
         "@herbertgao/pi-inline-skill-commands": "0.2.0",
         "@herbertgao/pi-subagents": "0.26.3-local.2",
         "@herbertgao/sol-pi": "0.4.3",
@@ -88,7 +88,7 @@
         "@tifan/pi-copy-response": "0.2.7",
         "@tifan/pi-handoff": "2.2.2",
         "@tifan/pi-mermaid-open": "0.2.2",
-        "@tifan/pi-recap": "0.4.8",
+        "@tifan/pi-recap": "0.5.0",
         "@tifan/pi-rename": "0.6.0",
         "@tintinweb/pi-tasks": "0.9.1",
         "ajv": "^8.20.0",
@@ -121,7 +121,7 @@
     },
     "packages/pi-impeccable": {
       "name": "@herbertgao/pi-impeccable",
-      "version": "0.7.2",
+      "version": "0.7.4",
     },
     "packages/pi-inline-skill-commands": {
       "name": "@herbertgao/pi-inline-skill-commands",
@@ -578,7 +578,7 @@
 
     "@tifan/pi-mermaid-open": ["@tifan/pi-mermaid-open@0.2.2", "", { "dependencies": { "grok-mermaid": "0.2.2" }, "peerDependencies": { "@earendil-works/pi-tui": ">=0.84.0" } }, "sha512-oB2YoKtXcqBEECCLWc+93a36MfgZIAAi3fteKsPaelB83XL42fLRrrjCsRhYd4NqxutTSDqv6fQMf4abkd2kFQ=="],
 
-    "@tifan/pi-recap": ["@tifan/pi-recap@0.4.8", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.84.3" } }, "sha512-PK9A0azvGeZMkp5lYz107nQlTn2QH61MSFQmleGLvyBqQOslAUwNN+9GLiwoL5/0/rYUPUH2vmzzMNVYi+QvEA=="],
+    "@tifan/pi-recap": ["@tifan/pi-recap@0.5.0", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.84.3" } }, "sha512-5O+hL+3d0Vlt+o6L5C+NWZcOv9zCel+nrO5DaaaTIChTDL/9hu6KySMKFbXStCUfy/PrDpynbr0Hu862m9ceFQ=="],
 
     "@tifan/pi-rename": ["@tifan/pi-rename@0.6.0", "", { "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.84.2" } }, "sha512-qb0AwYng+xy1s++9Wt9jqk870tqReueEreFMVWVausiJyBGJNhkJngYIQVn5XWCZGDn0zt8e1Y48Vrzn7F7VWQ=="],
 

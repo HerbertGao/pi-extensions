@@ -26,7 +26,7 @@ The package bundles 7 active `@herbertgao/*` child packages—`pi-agency`, `pi-b
 - `@tifan/pi-copy-response@0.2.7`
 - `@tifan/pi-handoff@2.2.2`
 - `@tifan/pi-mermaid-open@0.2.2`
-- `@tifan/pi-recap@0.4.8`
+- `@tifan/pi-recap@0.5.0`
 - `@tifan/pi-rename@0.6.0`
 - `@tintinweb/pi-tasks@0.9.1`
 - `pi-next-cue@1.0.8`

@@ -45,7 +45,7 @@ These packages retain their original names and upstream maintainers. The aggrega
 | [`@tifan/pi-copy-response`](https://github.com/tifandotme/pi-extensions)        | `0.2.7`        | Pick and copy an assistant response.             |
 | [`@tifan/pi-handoff`](https://github.com/tifandotme/pi-extensions)              | `2.2.2`        | Session handoffs and queries.                    |
 | [`@tifan/pi-mermaid-open`](https://github.com/tifandotme/pi-extensions)         | `0.2.2`        | Extract and open Mermaid diagrams.               |
-| [`@tifan/pi-recap`](https://github.com/tifandotme/pi-extensions)                | `0.4.8`        | Generate one-line session recaps.                |
+| [`@tifan/pi-recap`](https://github.com/tifandotme/pi-extensions)                | `0.5.0`        | Generate one-line session recaps.                |
 | [`@tifan/pi-rename`](https://github.com/tifandotme/pi-extensions)               | `0.6.0`        | Generate session names and rename Herdr.         |
 | [`@tintinweb/pi-tasks`](https://github.com/tintinweb/pi-tasks)                  | `0.9.1`        | Task lists and subagent task execution.          |
 | [`pi-next-cue`](https://www.npmjs.com/package/pi-next-cue)                      | `1.0.8`        | Predict the next prompt; Tab fills, Enter sends. |

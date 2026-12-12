@@ -4,7 +4,7 @@
     {
       "name": "Tifan Pi extensions",
       "repository": "https://github.com/tifandotme/pi-extensions",
-      "reviewedCommit": "2bc1fd16cb166aadb0b53768a79bf014176ce0cc",
+      "reviewedCommit": "b1b8ff3c0685532d403f24809c69c8ec379278c9",
       "watch": "npm"
     },
     {
