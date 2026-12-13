@@ -12,7 +12,7 @@
 | ------------------ | -------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pi-subagents`     | `tintinweb/pi-subagents`   | `1d35501a` (`0.26.3`)      | Replayed onto upstream v0.26.3. Local ephemeral type RPC (`register-agents`, `list-agents`, `agents-changed`), run-name badges, mention-clone tool context, worktree/result patches, and the fullscreen workflow-card redraw guard remain. See "2026-11-24 issue #418 review" and the post-#408 identity replay fix.                                       |
 | `pi-cc-extensions` | `minuque/pi-cc-extensions` | `9c06da2` (`1.0.26`)       | Replayed onto upstream v1.0.26. Local patches remain; regular mode does not enable mouse reporting. See "2026-12-11 issue #469 review" and "2026-12-06 issue #454 review".                                                                                                                                                                                 |
-| `pi-impeccable`    | `pbakaus/impeccable`       | `246123e` (`4.13.8`)       | Vendored official Pi skill payload only, plus two local fixes in `scripts/live-browser.js`: Go does not detach a staged removal, and a one-minute exit clears the live init flag so a later inject can start. No CLI installer, browser hooks, or automatic updater; native engines remain upstream release downloads. See "2026-12-11 issue #469 review". |
+| `pi-impeccable`    | `pbakaus/impeccable`       | `d1820ca` (`4.13.11`)      | Vendored official Pi skill payload only, plus two local fixes in `scripts/live-browser.js`: Go does not detach a staged removal, and a one-minute exit clears the live init flag so a later inject can start. No CLI installer, browser hooks, or automatic updater; native engines remain upstream release downloads. See "2026-12-13 issue #475 review". |
 | `sol-pi`           | `NVlabs/SoL-Pi`            | `e1a586a` (`0.1.0` source) | Last complete replay plus Pi 1.x/codemode compatibility ports through `21956803`. Review cursor `097fad0` (docs-only v2 announcement; not imported). Compaction economics, rejection recovery, temporary evidence archives, path compatibility, and local tool/subagent safeguards are retained.                                                           |
 
 Record a new upstream commit in this table whenever a sync is accepted. Each derived package also carries canonical `x-upstream` metadata in its own `package.json`:
@@ -20,7 +20,7 @@ Record a new upstream commit in this table whenever a sync is accepted. Each der
 | Local package                  | Upstream package          | Imported version | Reviewed version | Imported commit |
 | ------------------------------ | ------------------------- | ---------------- | ---------------- | --------------- |
 | `@herbertgao/pi-cc-extensions` | `pi-cc-extensions`        | `1.0.26`         | `1.0.26`         | `9c06da222662`  |
-| `@herbertgao/pi-impeccable`    | `impeccable`              | `4.13.8`         | `4.13.8`         | `246123e2cff9`  |
+| `@herbertgao/pi-impeccable`    | `impeccable`              | `4.13.11`        | `4.13.11`        | `d1820ca390ed`  |
 | `@herbertgao/pi-subagents`     | `@tintinweb/pi-subagents` | `0.26.3`         | `0.26.3`         | `1d35501a1c8e`  |
 | `@herbertgao/sol-pi`           | `sol-pi`                  | `0.1.0`          | `0.1.0`          | `e1a586af0ad8`  |
 
@@ -258,7 +258,7 @@ The aggregate package also pins the following npm packages under their original 
 
 | Package                              | Version   | Upstream                   |
 | ------------------------------------ | --------- | -------------------------- |
-| `@dietrichgebert/ponytail`           | `5.3.3`   | `DietrichGebert/ponytail`  |
+| `@dietrichgebert/ponytail`           | `5.4.0`   | `DietrichGebert/ponytail`  |
 | `@juicesharp/rpiv-ask-user-question` | `2.16.0`  | `juicesharp/rpiv-mono`     |
 | `@narumitw/pi-caffeinate`            | `0.49.21` | `narumiruna/pi-extensions` |
 | `@tifan/pi-copy-response`            | `0.2.7`   | `tifandotme/pi-extensions` |
@@ -279,6 +279,13 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 `pi-lens`, `pi-provider-qoder`, `@narumitw/pi-btw`, `@pi-plugins/fast-mode`, `pi-typesafe`, `@estebanforge/pi-antigravity-bridge`, and `pi-commandcode-provider` are no longer bundled. Install them with `pi install npm:<package>` when needed. Dropping the earlier five removes promoted `@ast-grep/cli`, `@ast-grep/napi`, `pidusage`, `vscode-jsonrpc`, optional `web-tree-sitter`, and `@typesafe-ai/sdk` from the aggregate manifest. Dropping the Antigravity bridge also removes promoted `@estebanforge/pi-ask-shared` and `@estebanforge/pi-tui-dialogs`. `pi-web-access` stays bundled; `scripts/aggregate-bundle.mjs` strips its npm-shipped marketing assets (`pi-web-fetch-demo.mp4`, `banner.png`) during `prepack` so the packed tarball keeps search and fetch without those files.
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
+
+### 2026-12-13 issue #475 review
+
+Release updates only. Imported package baselines advance for `pi-impeccable` `4.13.11`. `pi-cc-extensions` stays `1.0.26`, `pi-subagents` stays `0.26.3`, and `sol-pi` stays `0.1.0`. SoL-Pi stays at review cursor `097fad010518`. No new optional product is imported. Unpublished commits after these npm releases are not imported. The published package versions of forked packages stay at their current `*-local.*` lines until the changesets are consumed. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- Ponytail: **version pin** `5.4.0` (gitHead `4b36f09c2754e7663f93afe1ee8b79b684e59356`, integrity `sha512-OF8l9fZ2/Dk01nxqDhS3C2qZOILIoSBdj261tP/og7P/UnJ1+AvaDedG9swL3KoNE//C6RqOqpXfr5gYJuqfig==`). MIT unchanged. Pi entry `./pi-extension/index.js` and `pi.skills` paths are unchanged. `5.4.0` adds the `ponytail-task-to-pr` skill, tightens review skill limit checks, fixes band ledger import and session-ID handling across worktrees and forks, counts subagent time in agent metrics, and hardens Windows hook launchers plus interrupted default-mode config saves. Live band dashboards, webhook naming, and hook installs on real hosts stay an external-validation boundary.
+- Impeccable: **version pin** (vendored skill) of published npm `impeccable@4.13.11`. npm publishes no gitHead. Tarball integrity is `sha512-7w0rV6XECFj+ku7ukBWKCAV20gh0BIIyHu1cnvORRFFN+AzwG5lmKYd0l0sb/bhGGrHix0ArgRbleLAz+xyMfQ==`. License stays Apache-2.0. `LICENSE` is unchanged. `NOTICE.md` in this package stays the `4.9.2` text. Annotated tag `skill-v4.13.11` resolves to commit `d1820ca390ed5b71e9368bedfff946e2848848dd`. Between `4.13.8` and `4.13.11`, upstream's Pi payload advances only the skill metadata and pins engine `0.1.46` with refreshed engine checksums; reference and live-browser sources are byte-identical to `4.13.8` aside from those files. The npm CLI shim, Hermes plugin sources, hook installers, and browser hooks are not imported. After that import, the local `scripts/live-browser.js` fixes are replayed on top of upstream `4.13.11`. Downloading and running the native engine stays outside `bun run check`.
 
 ### 2026-12-12 issue #472 review
 
