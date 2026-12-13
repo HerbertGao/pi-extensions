@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.12
+
+### Patch Changes
+
+- [#476](https://github.com/HerbertGao/pi-extensions/pull/476) [`1a4233c`](https://github.com/HerbertGao/pi-extensions/commit/1a4233c9806860dc6444728f5ad8043376fc27b6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin ponytail 5.4.0, including the task-to-pr skill and band import fixes.
+
+- Updated dependencies [[`1a4233c`](https://github.com/HerbertGao/pi-extensions/commit/1a4233c9806860dc6444728f5ad8043376fc27b6)]:
+  - @herbertgao/pi-impeccable@0.7.5
+
 ## 2026.12.11
 
 ### Patch Changes
