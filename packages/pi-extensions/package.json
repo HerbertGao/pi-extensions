@@ -36,7 +36,7 @@
     "postpack": "node ../../scripts/aggregate-bundle.mjs restore"
   },
   "dependencies": {
-    "@dietrichgebert/ponytail": "5.3.3",
+    "@dietrichgebert/ponytail": "5.4.0",
     "@herbertgao/pi-agency": "0.1.5",
     "@herbertgao/pi-bark": "0.2.2",
     "@herbertgao/pi-cc-extensions": "1.0.26-local.1",

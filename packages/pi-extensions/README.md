@@ -20,7 +20,7 @@ When migrating from `pi-mcp-adapter`, remove any standalone adapter install as w
 
 The package bundles 7 active `@herbertgao/*` child packages—`pi-agency`, `pi-bark`, `pi-cc-extensions`, `pi-impeccable`, `pi-inline-skill-commands`, `pi-subagents`, and `sol-pi`—plus the following upstream packages under their original names:
 
-- `@dietrichgebert/ponytail@5.3.3`
+- `@dietrichgebert/ponytail@5.4.0`
 - `@juicesharp/rpiv-ask-user-question@2.16.0`
 - `@narumitw/pi-caffeinate@0.49.21`
 - `@tifan/pi-copy-response@0.2.7`
