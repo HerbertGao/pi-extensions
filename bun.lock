@@ -67,13 +67,13 @@
     },
     "packages/pi-extensions": {
       "name": "@herbertgao/pi-extensions",
-      "version": "2026.12.11",
+      "version": "2026.12.12",
       "dependencies": {
         "@dietrichgebert/ponytail": "5.4.0",
         "@herbertgao/pi-agency": "0.1.5",
         "@herbertgao/pi-bark": "0.2.2",
         "@herbertgao/pi-cc-extensions": "1.0.26-local.1",
-        "@herbertgao/pi-impeccable": "0.7.4",
+        "@herbertgao/pi-impeccable": "0.7.5",
         "@herbertgao/pi-inline-skill-commands": "0.2.0",
         "@herbertgao/pi-subagents": "0.26.3-local.2",
         "@herbertgao/sol-pi": "0.4.3",
@@ -82,8 +82,8 @@
         "@modelcontextprotocol/sdk": "^1.32.1",
         "@mozilla/readability": "^0.6.0",
         "@napi-rs/keyring": "^2.1.0",
-        "@narumitw/pi-caffeinate": "0.49.21",
-        "@narumitw/pi-tui-kit": "^0.76.0",
+        "@narumitw/pi-caffeinate": "0.49.22",
+        "@narumitw/pi-tui-kit": "^0.77.0",
         "@shikijs/cli": "^4.0.2",
         "@tifan/pi-copy-response": "0.2.7",
         "@tifan/pi-handoff": "2.2.2",
@@ -121,7 +121,7 @@
     },
     "packages/pi-impeccable": {
       "name": "@herbertgao/pi-impeccable",
-      "version": "0.7.4",
+      "version": "0.7.5",
     },
     "packages/pi-inline-skill-commands": {
       "name": "@herbertgao/pi-inline-skill-commands",
@@ -398,9 +398,9 @@
 
     "@napi-rs/keyring-win32-x64-msvc": ["@napi-rs/keyring-win32-x64-msvc@2.1.0", "", { "os": "win32", "cpu": "x64" }, "sha512-3zYwO7dhJiUNyv2te81ujXm2vGxHwgx+z2eBm0dTYe3aWpvKQVzpfxCp/7cViJs8duVYE04wVOgXiRhRCMEq2w=="],
 
-    "@narumitw/pi-caffeinate": ["@narumitw/pi-caffeinate@0.49.21", "", { "dependencies": { "@narumitw/pi-tui-kit": "^0.76.0", "dbus-native": "^0.16.3" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*" } }, "sha512-WLlmIx0kIaTZpe6+1Mvmz9dPlxFZ+TjE0ZpcMaUj4tL2d4umrTr3XgZRZa+5vNbzeXeTJeczGhScVBTCgAH4lg=="],
+    "@narumitw/pi-caffeinate": ["@narumitw/pi-caffeinate@0.49.22", "", { "dependencies": { "@narumitw/pi-tui-kit": "^0.77.0", "dbus-native": "^0.16.3" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*" } }, "sha512-C/WPRuo9Dhe7Aml3riaI4KjOSpay1ySwkPqnbObddM6ekdKt1yxq98fHRaf94MC7zqdJPqeXag2cV7PL570NNA=="],
 
-    "@narumitw/pi-tui-kit": ["@narumitw/pi-tui-kit@0.76.0", "", { "dependencies": { "diff": "^9.0.0", "grok-mermaid": "0.2.3", "highlight.js": "11.12.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-BJfEPe6ZeK/Ft60hQNPPvoodCQq3XaTXRclPMYh6PzoxON1paZLzsRU4PIckZ8R4xWQIq7/rme0kevOZn+XlYg=="],
+    "@narumitw/pi-tui-kit": ["@narumitw/pi-tui-kit@0.77.0", "", { "dependencies": { "diff": "^9.0.0", "grok-mermaid": "0.2.3", "highlight.js": "11.12.0" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-mcA+416SLI8IWCxEJVHrzKpZsvrjAP0Bkb8U5vaVNADvqE7GiIh8tMzfIoil916l4fsHxJqRmeKsNtmc90iMdQ=="],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

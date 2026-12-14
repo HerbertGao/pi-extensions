@@ -10,7 +10,7 @@
     {
       "name": "pi-subagents",
       "repository": "https://github.com/tintinweb/pi-subagents",
-      "reviewedCommit": "1d35501a1c8ec0c8a3cd38886f7edbfadd3f1388",
+      "reviewedCommit": "932d68939b89f6c2a2fa05b1e3d880870aa51fc7",
       "watch": "npm"
     },
     {
@@ -22,7 +22,7 @@
     {
       "name": "impeccable",
       "repository": "https://github.com/pbakaus/impeccable",
-      "reviewedCommit": "d1820ca390ed5b71e9368bedfff946e2848848dd",
+      "reviewedCommit": "ee4f1db4a9498ebe4a10b9654a97e78f415a2a23",
       "watch": "npm"
     },
     {

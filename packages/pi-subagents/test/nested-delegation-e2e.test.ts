@@ -40,6 +40,7 @@ import {
   agentCall,
   type FauxReply,
   type PrintModeRun,
+  removeSessionDir,
   runPrintMode,
 } from "./helpers/print-mode-runner.js"
 
@@ -110,8 +111,7 @@ describe("nested delegation e2e (real pi-mono, faux model)", () => {
   afterEach(async () => {
     await run?.dispose()
     run = undefined
-    for (const d of tmpDirs.splice(0))
-      rmSync(d, { recursive: true, force: true })
+    for (const d of tmpDirs.splice(0)) await removeSessionDir(d)
   })
 
   it("a child with allowed_subagents spawns its own child, and the output travels back up", async () => {

@@ -28,6 +28,7 @@ import { hasAgentBadge, renderAgentName } from "../agent-color.js"
 import type { AgentManager } from "../agent-manager.js"
 import type { AgentRecord, ViewerMarkdownMode } from "../types.js"
 import { getLifetimeCost, getLifetimeTotal } from "../usage.js"
+import { formatElapsedCompact } from "../workflow/progress.js"
 import { agentTree } from "./agent-tree.js"
 import {
   type AgentActivity,
@@ -127,11 +128,6 @@ function entryKey(entry: FleetEntry | undefined): string | undefined {
     : entry.kind === "agent"
       ? `agent:${entry.record.id}`
       : `workflow:${entry.workflow.id}`
-}
-
-/** `11s` — integer seconds, no decimal/suffix (matches Claude Code, unlike formatMs). */
-export function formatFleetElapsed(ms: number): string {
-  return `${Math.max(0, Math.round(ms / 1000))}s`
 }
 
 /** `↓ 13.1k tokens` — down-arrow prefix, compact magnitude, plural "tokens". */
@@ -833,7 +829,7 @@ export class FleetList {
     return rightAlign(
       left,
       muted(
-        `${formatFleetElapsed(elapsed)} · ${formatFleetTokens(workflow.tokens)}`,
+        `${formatElapsedCompact(elapsed)} · ${formatFleetTokens(workflow.tokens)}`,
       ),
       width,
     )
@@ -881,7 +877,7 @@ export class FleetList {
     const cost = this.showCost()
       ? formatCost(getLifetimeCost(record.ownUsage))
       : ""
-    const stats = `${formatFleetElapsed(elapsedMs)} · ${formatFleetTokens(tokens)}${cost ? ` · ${cost}` : ""}`
+    const stats = `${formatElapsedCompact(elapsedMs)} · ${formatFleetTokens(tokens)}${cost ? ` · ${cost}` : ""}`
     const right = selected ? theme.fg("text", stats) : theme.fg("dim", stats)
     return rightAlign(left, right, width)
   }

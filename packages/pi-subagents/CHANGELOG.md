@@ -1,33 +1,52 @@
 # Changelog
 
-## 0.26.3-local.2
-
-### Patch Changes
-
-- [#424](https://github.com/HerbertGao/pi-extensions/pull/424) [`8fd29b1`](https://github.com/HerbertGao/pi-extensions/commit/8fd29b177afdf2a8ead04821142881cf08731f1a) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Give registered personas the tools their job needs. `agency_register` and `subagents:rpc:register-agents` now accept `tools: "all" | "builtin" | "none"` plus an optional `extensions` allowlist, defaulting to `"all"` — a seated persona inherits the session's extensions and skills the way `general-purpose` does, so a research expert keeps `web_search`, `fetch_content`, and MCP instead of silently degrading to `bash` and `curl`. `tools: "none"` still gives advisory seats a structurally empty tool surface, and `extensions: ["pi-web-access"]` narrows the inherited set.
-
-## 0.26.3-local.1
-
-### Minor Changes
-
-- [#419](https://github.com/HerbertGao/pi-extensions/pull/419) [`07a8446`](https://github.com/HerbertGao/pi-extensions/commit/07a844664a9ff81b1a09dd02b25e787445cf4b06) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@estebanforge/pi-antigravity-bridge` to 1.13.3, `pi-provider-qoder` to 0.6.14, and replay `@herbertgao/pi-subagents` onto upstream 0.26.3 so print mode waits for background agents and workflows. Pin Graphify PyPI `0.9.118`.
-
-## 0.26.2-local.2
-
-### Minor Changes
-
-- [#408](https://github.com/HerbertGao/pi-extensions/pull/408) [`9019008`](https://github.com/HerbertGao/pi-extensions/commit/901900815d94885beae9d4290e69dd24451ca7ea) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Subagents sync to upstream 0.26.2: bus RPC observations for agents and workflows, per-agent prompt cache retention settings, and expanded workflow result metadata on the RPC bus. Local mention-clone tool context, worktree preservation, unconsumed-result retention, and the fullscreen workflow-card redraw guard are preserved.
-
-### Patch Changes
-
-- [#410](https://github.com/HerbertGao/pi-extensions/pull/410) [`9c3ce2b`](https://github.com/HerbertGao/pi-extensions/commit/9c3ce2b433eaa06d08d70ef60271f700a7abecd9) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Restore session-scoped agent type registration over the event bus (`subagents:rpc:register-agents`, `list-agents`, `unregister-agents`, and `subagents:agents-changed`) after the upstream 0.26.2 replay. `agency_register` and ccstyle Agent badge rows work again; `renderAgentName` prefers a `general-purpose` run's own name. A `register-agents` batch is now atomic—name collisions with file/default types reject the whole payload with no partial types or missing `agents-changed` notification. Upstream `0.26.2` get/list/workflow RPC behavior is unchanged.
-
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.27.0] - 2026-12-13
+
+> **⚠️ Note — subagent sessions leave `/resume`.** New persisted subagent sessions are saved in a folder named after the session that spawned them, so `pi --continue`, `/resume` and `pi --session <id>` show only your own conversations. Set `sessionLayout` to `flat` (`/agents → Settings → Subagent session layout`) to keep the old layout.
+
+> **⚠️ Note — an extension that aborts a subagent's run now fails that run.** A child whose own extension calls `ctx.abort()` ends as an error instead of `completed`, so a workflow `agent()` call returns `null` even when the child wrote some text first. That text still shows as partial output in the `Agent` result and the transcript.
+
+### Added
+
+- **The model is told about background agents and workflow runs the previous session lost.** If pi crashes, quits, reloads or switches sessions while a top-level background agent or a `SubagentWorkflow` run is going, the next session reports each one once, with your next message. The notice says how to continue it, with `Agent({ resume })` or `resumeFromRunId`, and points at the agent's transcript while it is still on disk. Nothing restarts on its own. An agent stopped by the session ending also no longer reads as "STOPPED BY THE USER". Extensions should read the latest `subagents:record` entry per id, which can now be `status: "running"` or `"queued"`, and the new `subagents:workflow-run` entry; RPC gains `stopReason` and saved-record answers from `get` and `workflow_get` ([docs/rpc.md](docs/rpc.md)).
+
+### Changed
+
+- **Subagent sessions no longer clutter `/resume` or take over `pi --continue`** ([#402](https://github.com/tintinweb/pi-subagents/issues/402)). A persisted subagent's session is now saved in `<sessions dir>/<parent-session-id>/`, which pi does not list, so after a crash `pi --continue` opens your conversation instead of a subagent's. Open a subagent's session with `pi --session <path>`. Existing session files are not moved; the new `sessionLayout` setting set to `flat` restores the old layout.
+- **Durations read as `12m 43s` or `3h 37m 17s` on every screen.** The agent widget, completion notifications, `Agent` results, the conversation viewer and `/agents → Running agents` showed `763.2s`, and workflow cards and the workflow inspector showed `60m00s` after an hour. Under a minute every screen shows whole seconds (`4s`), and the `Agent` result leaves out a run under a second. List rows in the fleet list and the workflow inspector keep the compact `12m43s`. Text the model receives is unchanged.
+
+### Fixed
+
+- **`@handle` keeps working after `/reload`, a restart or reopening the session.** Agent names were kept only in memory, so after a reload `@explore` no longer reached the agent this session called that, and a new Explore could take the name. Session start now rebuilds the names from the session's saved records. A reopened agent also keeps its id now, as with `Agent({ resume })`, instead of getting a new one.
+- **`resumeFromRunId` works after `/reload` or a restart.** It only knew runs still in memory and answered `No workflow run "<id>" in this session`, although the run's journal was still on disk. It now also finds runs from the session's saved records.
+- **Workflow children use the agent file as it is now** ([#483](https://github.com/tintinweb/pi-subagents/issues/483) — thanks [@woksin](https://github.com/woksin)). After an `agents/<name>.md` was edited mid-session, `SubagentWorkflow` children kept the definition loaded at session start, such as its old `model:`, until `/reload`, while `Agent` calls already used the new one. Each workflow run now reloads agent files when it starts.
+- **The Workflow tool description no longer shows the workflow skill's frontmatter on Windows git installs** ([#500](https://github.com/tintinweb/pi-subagents/pull/500)). A git checkout with `core.autocrlf` converted `skills/workflow-authoring/SKILL.md` to CRLF line endings, so with `workflowToolExposure` at `inline` (the default) or `deferred` its YAML header reached the model as part of the tool description. The repository now checks text out with LF everywhere; reinstall the package to pick it up.
+- **An `isolation: "worktree"` agent works in its worktree when pi runs from a Windows 8.3 short path** ([#501](https://github.com/tintinweb/pi-subagents/pull/501)). With a cwd such as `C:\Users\RUNNER~1\…`, the agent's working directory resolved back to the original checkout, so it edited your real files instead of its isolated copy. It now resolves the path the way git reports it.
+- **Append-mode agents such as `general-purpose` list skills once again on pi 1.9.1 and later, including pi 1.10** ([#496](https://github.com/tintinweb/pi-subagents/issues/496), [#502](https://github.com/tintinweb/pi-subagents/pull/502)). pi 1.9.1 added a `<model>` section before `<cwd>`, so the parent's skill catalog and `<model>` were passed on with the inherited prompt and listed a second time. Agents set to `skills: false` or a preload list saw the parent's skills, and an agent on another model was first told the parent's model. The `@mention` clone also showed `<model>` twice. Nothing changes on pi 1.1.0–1.9.0.
+- **`/agents → Create` offers "Generate with Pi" instead of "Generate with Claude"** ([#491](https://github.com/tintinweb/pi-subagents/issues/491) — thanks [@JackCaster](https://github.com/JackCaster)). The generator runs on your session's model, which is often not Claude.
+- **The fleet list shows long run times in minutes and hours** ([#472](https://github.com/tintinweb/pi-subagents/issues/472) — thanks [@zane668](https://github.com/zane668)). Elapsed time was always whole seconds, so a long agent or workflow row read `13037s`. It now reads `12m43s` or `3h37m`.
+- **A subagent stopped by its own extension now fails instead of completing empty** ([#494](https://github.com/tintinweb/pi-subagents/issues/494) — thanks [@woksin](https://github.com/woksin)). When an extension inside the child called `ctx.abort()`, such as a guard refusing an unpinned model, the run was reported as `completed`, and a workflow `agent()` call returned an empty string. The run now ends as an error carrying pi's abort message, which `agentError(label)` and the `Agent` result show, and a child asked for a `schema` is no longer prompted again after the abort. Stopping an agent yourself and hitting the turn limit behave as before.
+- **`get_subagent_result` reports the agent's id and status in its tool result's `details`** ([#490](https://github.com/tintinweb/pi-subagents/issues/490), [#489](https://github.com/tintinweb/pi-subagents/pull/489) — thanks [@tjedrowald](https://github.com/tjedrowald)). Reading a finished agent cancels its completion notification, and the reply was text only, so an app that tracks agents from tool results, such as Paseo, kept showing the agent as working. It now gets the same `details` as the `Agent` tool returns. What the model and the TUI see is unchanged.
+- **Requests no longer fail on OpenAI-compatible gateways that reject the `Agent` tool's `isolation` schema** ([#467](https://github.com/tintinweb/pi-subagents/issues/467), [#469](https://github.com/tintinweb/pi-subagents/pull/469) — thanks [@houshengli](https://github.com/houshengli) and [@mccalpink](https://github.com/mccalpink)). The parameter was sent as an `anyOf` of constants, which some strict gateways, such as a relay in front of Gemini, answered with a 400 on every request, even ones that never spawn an agent. It is now a plain string enum, the shape Claude Code uses; the accepted values and the description are unchanged, so `worktreeIsolation: false` is no longer needed as a workaround.
+
+## [0.26.3] - 2026-11-23
+
+> **⚠️ Note — `pi -p` now stays open until background agents and workflows finish** ([#452](https://github.com/tintinweb/pi-subagents/pull/452)). A script may run longer than before: there is no time limit by default, so set `headlessWaitMinutes` to cap it. SDK hosts that bind extensions without a mode are treated as print mode and wait too.
+
+> **⚠️ Note — a subagent that starts background nested agents now waits for them before it finishes** ([#476](https://github.com/tintinweb/pi-subagents/pull/476)). Its run, and a foreground `Agent` call waiting on it, can take longer than before.
+
+### Fixed
+
+- **Headless runs wait for background work and answer with its result** ([#452](https://github.com/tintinweb/pi-subagents/pull/452), closes [#341](https://github.com/tintinweb/pi-subagents/issues/341), superseding [#408](https://github.com/tintinweb/pi-subagents/pull/408) — thanks [@ajaynomics](https://github.com/ajaynomics)). In print and JSON mode, background agents, `SubagentWorkflow` runs and `--subagents-workflow-file` runs were stopped when the parent's turn ended, and their results were lost. pi-subagents now waits for them, writes a notice to stderr, and the model answers in a further turn. The new `headlessWaitMinutes` setting (default `0` = no limit) stops the work after that many minutes. Hosts that patched pi's follow-up queue to hold the run can drop the patch.
+- **A subagent's background nested agents report back to it instead of being stopped** ([#476](https://github.com/tintinweb/pi-subagents/pull/476)). They used to be stopped the moment it answered, their work lost, often while its answer still called them "running". Its run now stays open until they finish, their results arrive as a further turn, and its final answer reflects them. A steer sent while it waits is delivered at once.
+- **A subagent can resume and collect its nested agents however long it runs** ([#475](https://github.com/tintinweb/pi-subagents/issues/475) — thanks [@hazydream](https://github.com/hazydream)). A finished nested agent was evicted 10 minutes after it finished even while its parent still ran, so `Agent({ resume })` and `get_subagent_result` reported it "not found", and a result the parent had not yet read was lost. It is now kept until its parent's record is evicted.
 
 ## [0.26.2] - 2026-11-20
 

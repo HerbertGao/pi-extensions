@@ -57,7 +57,8 @@ import type { WorkflowMeta } from "../workflow/meta.js"
 import {
   buildPhaseGroups,
   displayState,
-  formatDuration,
+  formatElapsed,
+  formatElapsedCompact,
   header,
   isLive,
   type PhaseGroup,
@@ -512,7 +513,7 @@ export function subStatusAnnotations(
   if (entry.attempt != null && entry.attempt > 1)
     parts.push(`attempt ${entry.attempt}`)
   if (state === "queued" && entry.queuedAt != null) {
-    parts.push(`waiting ${formatDuration(Math.max(0, now - entry.queuedAt))}`)
+    parts.push(`waiting ${formatElapsed(Math.max(0, now - entry.queuedAt))}`)
   }
   return parts
 }
@@ -1011,7 +1012,12 @@ function agentRow(options: {
   // The duration sits flush right, so a column of rows reads as a column of
   // durations rather than as ragged text.
   const duration = entry.durationMs
-    ? [{ text: `${formatDuration(entry.durationMs)} `, color: "dim" as const }]
+    ? [
+        {
+          text: `${formatElapsedCompact(entry.durationMs)} `,
+          color: "dim" as const,
+        },
+      ]
     : []
   return duration.length > 0
     ? rightAlign(head, duration, width)
@@ -1216,7 +1222,7 @@ export function buildWorkflowDialog(
       stats.push(
         `${entry.toolCalls} tool call${entry.toolCalls === 1 ? "" : "s"}`,
       )
-    if (entry.durationMs) stats.push(formatDuration(entry.durationMs))
+    if (entry.durationMs) stats.push(formatElapsed(entry.durationMs))
     if (stats.length > 0) {
       detailRows.push(
         clampLine(

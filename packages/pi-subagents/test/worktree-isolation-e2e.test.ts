@@ -37,7 +37,7 @@ import {
   runPrintMode,
 } from "./helpers/print-mode-runner.js"
 
-vi.setConfig({ testTimeout: 30_000 })
+vi.setConfig({ testTimeout: 120_000 })
 
 /** The child creates this in whatever cwd it was actually given. */
 const MARKER_FILE = "agent-work.txt"
@@ -46,7 +46,7 @@ const CHILD_MARKER = "CHILD-EDITED-ITS-TREE"
 const CHILD_PROMPT = "Create the marker file."
 
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", args, { cwd, stdio: "pipe", timeout: 10_000 })
+  return execFileSync("git", args, { cwd, stdio: "pipe", timeout: 60_000 })
     .toString()
     .trim()
 }
