@@ -20,7 +20,6 @@ import {
   FleetList,
   type FleetUICtx,
   type FleetWorkflow,
-  formatFleetElapsed,
   formatFleetTokens,
   formatProgressBar,
 } from "../src/ui/fleet-list.js"
@@ -288,18 +287,6 @@ function harness(
     widgetTui: fakeTui,
   }
 }
-
-describe("formatFleetElapsed", () => {
-  it("renders integer seconds (no decimal, no suffix)", () => {
-    expect(formatFleetElapsed(0)).toBe("0s")
-    expect(formatFleetElapsed(11_000)).toBe("11s")
-    expect(formatFleetElapsed(11_400)).toBe("11s")
-    expect(formatFleetElapsed(11_600)).toBe("12s")
-  })
-  it("floors negatives to 0s", () => {
-    expect(formatFleetElapsed(-500)).toBe("0s")
-  })
-})
 
 describe("formatFleetTokens", () => {
   it("prefixes a down-arrow and uses plural 'tokens'", () => {
@@ -652,7 +639,7 @@ describe("FleetList nested agents", () => {
       .render(200)
       .map(plain)
       .filter((l) => /○|●/.test(l))
-      .map((l) => l.replace(/\s{2,}\d+s · .*$/, ""))
+      .map((l) => l.replace(/\s{2,}\d[\ddhms]* · .*$/, ""))
   }
 
   it("indents nested children under their parent, siblings earliest-launched first", () => {
@@ -1751,11 +1738,12 @@ describe("FleetList workflow rows", () => {
     h.setWorkflows([
       makeWorkflow({
         status: "completed",
-        startedAt: completedAt - 12_000,
+        startedAt: completedAt - 763_000,
         completedAt,
       }),
     ])
 
-    expect(h.render().map(plain).join("\n")).toContain("12s")
+    // The compact list form, as on an agent row.
+    expect(h.render().map(plain).join("\n")).toContain("12m43s")
   })
 })

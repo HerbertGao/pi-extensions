@@ -30,6 +30,7 @@ import {
   invokedToolNames,
   isSubagentContext,
   type PrintModeRun,
+  removeSessionDir,
   routeBySession,
   runPrintMode,
 } from "./helpers/print-mode-runner.js"
@@ -49,8 +50,7 @@ describe.skipIf(LIVE)(
     afterEach(async () => {
       await run?.dispose()
       run = undefined
-      for (const d of tmpDirs.splice(0))
-        rmSync(d, { recursive: true, force: true })
+      for (const d of tmpDirs.splice(0)) await removeSessionDir(d)
     })
 
     // The one assumption the model/thinking display rests on, checked against a

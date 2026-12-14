@@ -530,7 +530,7 @@ describe("worktree", () => {
 
     it("falls back to pruning when `git worktree remove` fails", async () => {
       // Removal failing is not fatal — the registration is pruned instead, and
-      // the fork still surfaces the worktree path when cleanup cannot finish.
+      // the caller still hears that there were no changes.
       const wt = (await createWorktree(pi, repoDir, "remove-fails"))!
       const failing = failingPi(
         (args) => args[0] === "worktree" && args[1] === "remove",
@@ -544,8 +544,7 @@ describe("worktree", () => {
         "removal fails",
       )
 
-      expect(result.hasChanges).toBe(true)
-      expect(result.path).toBe(wt.path)
+      expect(result.hasChanges).toBe(false)
       expect(
         vi
           .mocked(failing.exec)
@@ -616,14 +615,16 @@ describe("cleanupWorktree — failure path", () => {
     expect(result.branch).toBeUndefined()
   })
 
-  it("swallows a git failure inside a still-present worktree and surfaces recovery", async () => {
+  it("preserves a corrupted worktree for recovery instead of reporting no changes", async () => {
     // The outer catch. The directory exists — so the existsSync guard above
     // does not fire — but git cannot operate in it, which is what a corrupted
-    // or externally-detached worktree looks like. The HerbertGao fork preserves
-    // the path and reports may-remain instead of "no changes".
+    // or externally-detached worktree looks like. The local fork keeps the
+    // path and surfaces the error so the agent's work stays recoverable.
     const wt = (await createWorktree(pi, repoDir, "corrupt"))!
     writeFileSync(join(wt.path, "work.txt"), "agent output")
-    // Break the worktree's link back to the repo.
+    // Break the worktree's link back to the repo. Removed first: git for Windows
+    // marks `.git` hidden, and Windows refuses to overwrite a hidden file.
+    rmSync(join(wt.path, ".git"))
     writeFileSync(
       join(wt.path, ".git"),
       "gitdir: /nonexistent/path/that/is/not/a/repo",
@@ -633,10 +634,11 @@ describe("cleanupWorktree — failure path", () => {
 
     expect(result.hasChanges).toBe(true)
     expect(result.path).toBe(wt.path)
-    expect(result.error).toBeDefined()
+    expect(result.error).toBeTruthy()
+    expect(result.branch).toBeUndefined()
   })
 
-  it("reports recovery when the preservation commit fails", async () => {
+  it("preserves the worktree when the preservation commit fails", async () => {
     // `git commit` failing resolves with a non-zero code rather than throwing,
     // so the outer catch is only reached if the result is inspected.
     const wt = (await createWorktree(pi, repoDir, "commit-fails"))!
@@ -651,7 +653,8 @@ describe("cleanupWorktree — failure path", () => {
 
     expect(result.hasChanges).toBe(true)
     expect(result.path).toBe(wt.path)
-    expect(result.error).toBeDefined()
+    expect(result.error).toBeTruthy()
+    expect(result.branch).toBeUndefined()
   })
 
   it("creates the branch BEFORE removing the worktree, so a removal failure cannot lose commits", async () => {

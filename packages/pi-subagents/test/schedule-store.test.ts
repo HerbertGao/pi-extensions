@@ -52,7 +52,7 @@ describe("ScheduleStore", () => {
 
   it("resolveStorePath produces session-scoped path under .pi/subagent-schedules/", () => {
     const p = resolveStorePath("/repo", "abc123")
-    expect(p).toBe("/repo/.pi/subagent-schedules/abc123.json")
+    expect(p).toBe(join("/repo", ".pi", "subagent-schedules", "abc123.json"))
   })
 
   it("starts empty and round-trips a job through add/list", () => {
@@ -194,19 +194,23 @@ describe("ScheduleStore", () => {
     expect(() => store.add(makeJob())).toThrow(/no valid PID/)
   })
 
-  it("fails fast on an unreadable lock without unlinking it", () => {
-    const file = join(tmp, "s.json")
-    const lockFile = file + ".lock"
-    writeFileSync(lockFile, String(process.pid))
-    chmodSync(lockFile, 0o000)
-    try {
-      const store = new ScheduleStore(file)
-      expect(() => store.add(makeJob())).toThrow(/unreadable/)
-    } finally {
-      chmodSync(lockFile, 0o644)
-    }
-    expect(existsSync(lockFile)).toBe(true)
-  })
+  // chmod 0o000 cannot make a file unreadable on Windows.
+  it.skipIf(process.platform === "win32")(
+    "fails fast on an unreadable lock without unlinking it",
+    () => {
+      const file = join(tmp, "s.json")
+      const lockFile = file + ".lock"
+      writeFileSync(lockFile, String(process.pid))
+      chmodSync(lockFile, 0o000)
+      try {
+        const store = new ScheduleStore(file)
+        expect(() => store.add(makeJob())).toThrow(/unreadable/)
+      } finally {
+        chmodSync(lockFile, 0o644)
+      }
+      expect(existsSync(lockFile)).toBe(true)
+    },
+  )
 
   it("does not create the backing directory until a mutation persists", () => {
     const dir = join(tmp, ".pi", "subagent-schedules")

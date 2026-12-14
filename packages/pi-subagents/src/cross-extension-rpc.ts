@@ -23,7 +23,7 @@ import {
 } from "./agent-types.js"
 import { type ModelRegistry, resolveModel } from "./model-resolver.js"
 import { checkModelScope } from "./model-scope.js"
-import { toSubagentInfo } from "./subagent-info.js"
+import { type SubagentInfo, toSubagentInfo } from "./subagent-info.js"
 import type { AgentConfig, AgentRecord } from "./types.js"
 import type { WorkflowDetail, WorkflowInfo } from "./workflow-info.js"
 
@@ -72,6 +72,7 @@ export const FEATURES = [
   "workflow-result",
   "workflow-args",
   "workflow-logs",
+  "saved-records",
 ] as const
 
 /** Minimal AgentManager interface needed by the spawn/stop/consume RPCs. */
@@ -102,6 +103,12 @@ export interface SpawnCapable {
    * what `get` turns into a `SubagentInfo`. Unfiltered — owned agents included.
    */
   getRecord(id: string): AgentRecord | undefined
+  /**
+   * The agent's latest saved record on the session's branch, for `get` once
+   * the agent is no longer in memory: evicted, or from before a reload or a
+   * restart.
+   */
+  getSaved(id: string): SubagentInfo | undefined
   /** Every record the manager holds, owned agents included, any status. */
   listAgents(): AgentRecord[]
   /**
@@ -125,7 +132,10 @@ export interface SpawnCapable {
 
 /** Read-only snapshots of workflow runs, for `workflow_get` / `workflow_list`. */
 export interface WorkflowReader {
-  /** One run's live detail (summary + per-agent snapshot), or undefined. */
+  /**
+   * One run's live detail (summary + per-agent snapshot), or its saved record
+   * once the run is no longer in memory, or undefined.
+   */
   get(id: string): WorkflowDetail | undefined
   /** Every current run, summary only. */
   list(): WorkflowInfo[]
@@ -522,8 +532,10 @@ export function registerRpcHandlers(deps: RpcDeps): RpcHandle {
     "subagents:rpc:get",
     ({ agentId }) => {
       const record = manager.getRecord(agentId)
-      if (!record) throw new Error("Agent not found")
-      return { agent: snapshot(record) }
+      if (record) return { agent: snapshot(record) }
+      const saved = manager.getSaved(agentId)
+      if (!saved) throw new Error("Agent not found")
+      return { agent: saved }
     },
   )
 

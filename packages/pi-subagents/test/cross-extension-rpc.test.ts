@@ -57,6 +57,7 @@ describe("cross-extension RPC", () => {
       waitForSettled: vi.fn().mockResolvedValue(true),
       isSettling: vi.fn().mockReturnValue(false),
       getRecord: vi.fn().mockReturnValue({}),
+      getSaved: vi.fn().mockReturnValue(undefined),
       listAgents: vi.fn().mockReturnValue([]),
       isNotificationPending: vi.fn().mockReturnValue(false),
       consumeResult: vi.fn().mockReturnValue(true),
@@ -104,6 +105,7 @@ describe("cross-extension RPC", () => {
         "workflow-result",
         "workflow-args",
         "workflow-logs",
+        "saved-records",
       ])
     })
 

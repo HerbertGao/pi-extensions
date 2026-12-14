@@ -17,6 +17,7 @@ import type {
   AgentMentionMode,
   CacheRetentionSetting,
   JoinMode,
+  SessionLayout,
   ViewerMarkdownMode,
   WidgetMode,
 } from "./types.js"
@@ -188,10 +189,19 @@ export interface SubagentsSettings {
    * Defaults to `true`. Per-agent `persist_session:` frontmatter overrides it
    * in both directions. Turning it off restores the previous behaviour, where
    * a handle stops resolving roughly ten minutes after the agent finishes and
-   * mentioning it starts a fresh run instead. Persisted sessions also appear
-   * nested under the spawning session in pi's `/resume`.
+   * mentioning it starts a fresh run instead. Where the sessions go is
+   * `sessionLayout`.
    */
   rememberAgents?: boolean
+  /**
+   * Where a persisted subagent's session file is created. Defaults to
+   * `per-parent`: a folder named after the spawning session's id, beside that
+   * session, so `pi --continue`, `/resume` and id lookup list only the user's
+   * own conversations. `flat` creates it in pi's own session folder for the
+   * agent's cwd, as before, which is normally beside the spawning session.
+   * An agent's `session_dir:` frontmatter wins over both.
+   */
+  sessionLayout?: SessionLayout
   /**
    * Prompt-cache retention for subagent model calls: `none`, `short` (5 min on
    * Anthropic) or `long` (1 hour). Defaults to `inherit`, which leaves pi's
@@ -410,6 +420,7 @@ export interface SettingsAppliers {
   setFleetView: (b: boolean) => void
   setAgentMentions: (mode: AgentMentionMode) => void
   setRememberAgents: (b: boolean) => void
+  setSessionLayout: (layout: SessionLayout) => void
   setCacheRetention: (v: CacheRetentionSetting) => void
   setWidgetMode: (mode: WidgetMode) => void
   setOutputTranscript: (b: boolean) => void
@@ -448,6 +459,10 @@ const VALID_AGENT_MENTION_MODES: ReadonlySet<string> =
   new Set<AgentMentionMode>(["model", "direct", "off"])
 const VALID_CACHE_RETENTIONS: ReadonlySet<string> =
   new Set<CacheRetentionSetting>(["inherit", "none", "short", "long"])
+const VALID_SESSION_LAYOUTS: ReadonlySet<string> = new Set<SessionLayout>([
+  "per-parent",
+  "flat",
+])
 
 // Sanity ceilings — prevent hand-edited configs from asking for values that
 // make no operational sense (e.g. 1e6 concurrent subagents). Permissive enough
@@ -523,6 +538,7 @@ export const SETTING_DEFAULTS: {
   fleetView: true,
   agentMentions: "model",
   rememberAgents: true,
+  sessionLayout: "per-parent",
   cacheRetention: "inherit",
   widgetMode: "background",
   outputTranscript: true,
@@ -622,6 +638,12 @@ function sanitize(raw: unknown): SubagentsSettings {
   }
   if (typeof r.rememberAgents === "boolean") {
     out.rememberAgents = r.rememberAgents
+  }
+  if (
+    typeof r.sessionLayout === "string" &&
+    VALID_SESSION_LAYOUTS.has(r.sessionLayout)
+  ) {
+    out.sessionLayout = r.sessionLayout as SessionLayout
   }
   if (
     typeof r.cacheRetention === "string" &&
@@ -856,6 +878,7 @@ export function applySettings(
   if (s.agentMentions) appliers.setAgentMentions(s.agentMentions)
   if (typeof s.rememberAgents === "boolean")
     appliers.setRememberAgents(s.rememberAgents)
+  if (s.sessionLayout) appliers.setSessionLayout(s.sessionLayout)
   if (s.cacheRetention) appliers.setCacheRetention(s.cacheRetention)
   if (s.widgetMode) appliers.setWidgetMode(s.widgetMode)
   if (typeof s.outputTranscript === "boolean")

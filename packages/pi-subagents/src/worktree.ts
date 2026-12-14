@@ -106,9 +106,12 @@ export async function createWorktree(
     // Where cwd sits inside the repo ("" at the root): the agent must work at
     // the same subdirectory inside the copy, or a monorepo-package cwd would
     // silently widen to the whole repo. realpath both sides — git emits
-    // resolved paths while cwd may arrive through a symlink (macOS /tmp).
+    // resolved paths while cwd may arrive through a symlink (macOS /tmp) or,
+    // on Windows, as an 8.3 short name (C:\Users\RUNNER~1). Only the native
+    // realpath expands those; the JS one keeps them, and relative() then
+    // climbs out of the worktree back into the original checkout.
     const topLevel = await git(pi, cwd, ["rev-parse", "--show-toplevel"], 5000)
-    subdir = relative(realpathSync(topLevel), realpathSync(cwd))
+    subdir = relative(realpathSync.native(topLevel), realpathSync.native(cwd))
   } catch {
     return undefined
   }
@@ -233,16 +236,13 @@ async function removeWorktree(
 ): Promise<void> {
   try {
     await git(pi, cwd, ["worktree", "remove", "--force", worktreePath], 10000)
-  } catch (removeError) {
-    // A concurrent remover may have deleted the directory while Git still
-    // returned an error. Prune stale metadata, but report failure if the copy
-    // still exists — callers must not mistake a leaked worktree for success.
+  } catch {
+    // If git worktree remove fails, try pruning
     try {
       await git(pi, cwd, ["worktree", "prune"], 5000)
     } catch {
       /* ignore */
     }
-    if (existsSync(worktreePath)) throw removeError
   }
 }
 

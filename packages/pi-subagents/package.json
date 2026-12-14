@@ -74,10 +74,10 @@
   },
   "x-upstream": {
     "package": "@tintinweb/pi-subagents",
-    "version": "0.26.3",
-    "reviewedVersion": "0.26.3",
+    "version": "0.27.0",
+    "reviewedVersion": "0.27.0",
     "repository": "https://github.com/tintinweb/pi-subagents",
-    "commit": "1d35501a1c8ec0c8a3cd38886f7edbfadd3f1388",
+    "commit": "932d68939b89f6c2a2fa05b1e3d880870aa51fc7",
     "trackVersion": true
   }
 }

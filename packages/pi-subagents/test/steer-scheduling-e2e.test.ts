@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -8,6 +8,7 @@ import {
   agentCall,
   isSubagentContext,
   type PrintModeRun,
+  removeSessionDir,
   runPrintMode,
 } from "./helpers/print-mode-runner.js"
 
@@ -41,7 +42,7 @@ describe("background completion steering scheduling", () => {
     await run?.dispose()
     run = undefined
     delete (globalThis as Record<symbol, unknown>)[BLOCKING_TOOL_CONTROL]
-    if (cwd) rmSync(cwd, { recursive: true, force: true })
+    if (cwd) await removeSessionDir(cwd)
     cwd = undefined
   })
 

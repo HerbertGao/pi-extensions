@@ -17,6 +17,7 @@ import {
   type LifetimeUsage,
   type SessionLike,
 } from "../usage.js"
+import { formatElapsed } from "../workflow/progress.js"
 
 // ---- Constants ----
 
@@ -200,7 +201,7 @@ export function formatTurns(
   return maxTurns != null ? `↻${turnCount}≤${maxTurns}` : `↻${turnCount}`
 }
 
-/** Format milliseconds as human-readable duration. */
+/** `763.0s`: a duration in text the model reads. Screens use `formatElapsed`. */
 export function formatMs(ms: number): string {
   return `${(ms / 1000).toFixed(1)}s`
 }
@@ -214,7 +215,7 @@ export function formatAge(timestamp: number, now = Date.now()): string {
   return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`
 }
 
-/** Format duration from start/completed timestamps. */
+/** `763.0s`, or `763.0s (running)`: a run's duration in text the model reads. */
 export function formatDuration(
   startedAt: number,
   completedAt?: number,
@@ -457,7 +458,7 @@ export class AgentWidget {
     theme: Theme,
   ): string {
     const modeLabel = getPromptModeLabel(a.type)
-    const duration = formatMs((a.completedAt ?? Date.now()) - a.startedAt)
+    const duration = formatElapsed((a.completedAt ?? Date.now()) - a.startedAt)
 
     let icon: string
     let statusText: string
@@ -542,7 +543,7 @@ export class AgentWidget {
     for (const a of running) {
       const modeLabel = getPromptModeLabel(a.type)
       const modeTag = modeLabel ? ` ${theme.fg("dim", `(${modeLabel})`)}` : ""
-      const elapsed = formatMs(Date.now() - a.startedAt)
+      const elapsed = formatElapsed(Date.now() - a.startedAt)
 
       const bg = this.agentActivity.get(a.id)
       const toolUses = bg?.toolUses ?? a.toolUses
