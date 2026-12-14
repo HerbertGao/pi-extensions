@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0-local.1
+
+### Minor Changes
+
+- [#479](https://github.com/HerbertGao/pi-extensions/pull/479) [`7f224b4`](https://github.com/HerbertGao/pi-extensions/commit/7f224b424e9f91b156f6ec42f5c7667992f270e6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Replay onto upstream 0.27.0 so nested subagent sessions stay out of `/resume`, lost background work is reported after crashes, and reload-safe `@handle` mentions return, while preserving ephemeral agent registration RPC and worktree recovery behavior.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
