@@ -1,5 +1,15 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.13
+
+### Patch Changes
+
+- [#479](https://github.com/HerbertGao/pi-extensions/pull/479) [`7f224b4`](https://github.com/HerbertGao/pi-extensions/commit/7f224b424e9f91b156f6ec42f5c7667992f270e6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@narumitw/pi-caffeinate` to 0.49.22 and promote `@narumitw/pi-tui-kit` to `^0.77.0`. Pin optional Graphify PyPI `graphifyy` to 0.9.130 outside the npm aggregate.
+
+- Updated dependencies [[`7f224b4`](https://github.com/HerbertGao/pi-extensions/commit/7f224b424e9f91b156f6ec42f5c7667992f270e6), [`7f224b4`](https://github.com/HerbertGao/pi-extensions/commit/7f224b424e9f91b156f6ec42f5c7667992f270e6)]:
+  - @herbertgao/pi-impeccable@0.7.6
+  - @herbertgao/pi-subagents@0.27.0
+
 ## 2026.12.12
 
 ### Patch Changes

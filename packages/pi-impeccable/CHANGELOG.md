@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.7.6
+
+### Patch Changes
+
+- [#479](https://github.com/HerbertGao/pi-extensions/pull/479) [`7f224b4`](https://github.com/HerbertGao/pi-extensions/commit/7f224b424e9f91b156f6ec42f5c7667992f270e6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Vendor Impeccable 4.13.14 with engine 0.1.49 and updated reference guidance for safer command quoting and MCP browser verification.
+
 ## 0.7.5
 
 ### Patch Changes
