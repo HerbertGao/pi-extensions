@@ -3278,23 +3278,29 @@ Terse command-style prompts produce shallow, generic work.
         // a resume ignores, so it may describe another agent.
         const resumeMaxTurns = resumeTurnLimit(existing, params.max_turns)
 
+        // Refuse both foreground and background resumes while the agent is
+        // still in flight — or awaiting an async pre-resume model switch —
+        // before touching `agentActivity`, the widget, or the fleet row.
+        if (
+          existing.status === "running" ||
+          existing.status === "queued" ||
+          manager.isResuming(existing.id)
+        ) {
+          const state = manager.isResuming(existing.id)
+            ? "resuming"
+            : existing.status
+          return textResult(
+            `Agent "${params.resume}" is still ${state} — it can only be resumed once its current run finishes.\n` +
+              `Use steer_subagent to send it a message mid-run, or get_subagent_result to wait for it.`,
+          )
+        }
+
         // Background resume: detached run that notifies on completion, mirroring
         // a background spawn. Previously run_in_background was silently ignored
         // on resume (this branch returned before the background branch below),
         // so a resumed agent always blocked the main loop until it finished.
         if (runInBackground) {
           const id = existing.id
-          // A detached resume hands control back while the record stays
-          // "running", so nothing stops the model from resuming the same agent
-          // again mid-run. manager.resume() refuses that (it would orphan the
-          // live run's abort controller); say why here, where the model can act
-          // on it, instead of letting it read as a generic failure.
-          if (existing.status === "running" || existing.status === "queued") {
-            return textResult(
-              `Agent "${params.resume}" is still ${existing.status} — it can only be resumed once its current run finishes.\n` +
-                `Use steer_subagent to send it a message mid-run, or get_subagent_result to wait for it.`,
-            )
-          }
 
           let record: AgentRecord | undefined
           try {
@@ -3357,9 +3363,11 @@ Terse command-style prompts produce shallow, generic work.
         } catch (err) {
           return textResult(err instanceof Error ? err.message : String(err))
         } finally {
-          agentActivity.delete(existing.id)
-          widget.markFinished(existing.id)
-          fleet.onAgentFinished(existing.id)
+          if (agentActivity.get(existing.id) === resumeState) {
+            agentActivity.delete(existing.id)
+            widget.markFinished(existing.id)
+            fleet.onAgentFinished(existing.id)
+          }
         }
         if (!record) {
           return textResult(`Failed to resume agent "${params.resume}".`)

@@ -1842,6 +1842,11 @@ export class AgentManager {
     return this.agents.get(id)
   }
 
+  /** Whether `id` is currently awaiting an async pre-resume override (e.g. setModel). */
+  isResuming(id: string): boolean {
+    return this.resuming.has(id)
+  }
+
   /** Handles already in use, so a fresh spawn can pick an unclaimed one. */
   private takenHandles(): Set<string> {
     const taken = new Set<string>()

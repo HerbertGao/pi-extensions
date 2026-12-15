@@ -467,12 +467,50 @@ describe("subagent resume recovery (P1 + P2)", () => {
       resume: id,
       run_in_background: true,
     })
-    expect(textOf(concurrent)).toContain(`Failed to resume agent "${id}"`)
+    expect(textOf(concurrent)).toContain(`Agent "${id}" is still resuming`)
+
+    // A concurrent foreground resume while resuming must also be rejected
+    // without touching or clearing the widget/activity state.
+    const concurrentFg = await call("tc-concurrent-fg", {
+      prompt: "duplicate foreground",
+      resume: id,
+      run_in_background: false,
+    })
+    expect(textOf(concurrentFg)).toContain(`Agent "${id}" is still resuming`)
 
     await lifecycle.get("session_before_switch")?.({}, context)
     resolveSetModel()
     const accepted = await inFlight
     expect(textOf(accepted)).toContain("Agent resumed in background.")
     expect(resumeAgent).toHaveBeenCalledTimes(1)
+
+    // And a foreground resume while the background run is active must be
+    // rejected before overwriting or tearing down active UI state.
+    let resolveActiveRun!: () => void
+    vi.mocked(resumeAgent).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveActiveRun = () =>
+            resolve({ text: "DONE-2", aborted: false, steered: false })
+        }),
+    )
+    const activeBg = await call("tc-active-bg", {
+      prompt: "long background resume",
+      resume: id,
+      run_in_background: true,
+    })
+    expect(textOf(activeBg)).toContain("Agent resumed in background.")
+    const activeFgReject = await call("tc-active-fg-reject", {
+      prompt: "collide with running",
+      resume: id,
+      run_in_background: false,
+    })
+    expect(textOf(activeFgReject)).toContain(`Agent "${id}" is still running`)
+    // Active run is still running until explicitly resolved.
+    const statusWhileRunning = await tools
+      .get("get_subagent_result")
+      .execute("tc-check", { agent_id: id }, undefined, undefined, context)
+    expect(textOf(statusWhileRunning)).toContain("running")
+    resolveActiveRun()
   })
 })
