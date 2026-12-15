@@ -13,6 +13,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { isAbsolute, join } from "node:path"
+import type { Model } from "@earendil-works/pi-ai"
 import {
   type AgentSession,
   type BeforeAgentStartEventResult,
@@ -44,6 +45,7 @@ import {
   NOTIFICATION_MESSAGE_TYPE,
   reopenTarget,
   savedEntryAsNow,
+  worktreeLost,
 } from "./agent-record-entry.js"
 import {
   getAgentConversation,
@@ -162,6 +164,7 @@ import {
   type SessionLayout,
   type SubagentType,
   THINKING_LEVELS,
+  type ThinkingLevel,
   type ViewerMarkdownMode,
   type WidgetMode,
 } from "./types.js"
@@ -384,6 +387,49 @@ function getStatusLabel(status: string, error?: string): string {
   }
 }
 
+/**
+ * Whether a failed run preserved meaningful progress (tool work or a prior
+ * non-error assistant turn) so resuming it beats restarting from scratch.
+ */
+function hasPreservedWork(record: AgentRecord): boolean {
+  if (record.toolUses > 0) return true
+  const messages = (
+    record.session as
+      | { messages?: Array<{ role?: string; stopReason?: string }> }
+      | undefined
+  )?.messages
+  return (
+    messages?.some(
+      (m) =>
+        m.role === "assistant" &&
+        m.stopReason !== "error" &&
+        m.stopReason !== "aborted",
+    ) ?? false
+  )
+}
+
+function isResumableError(record: AgentRecord): boolean {
+  return (
+    record.status === "error" &&
+    (record.session !== undefined || record.sessionFile !== undefined) &&
+    !worktreeLost(record) &&
+    hasPreservedWork(record)
+  )
+}
+
+function resumeHintText(record: AgentRecord): string {
+  const progress =
+    record.toolUses > 0
+      ? ` (${record.toolUses} tool use${record.toolUses === 1 ? "" : "s"})`
+      : ""
+  return `Session preserved${progress}. Resume with Agent({ resume: "${record.id}", ... }) to continue from collected context instead of restarting; pass model to switch providers if needed.`
+}
+
+function foregroundErrorResumeSuffix(record: AgentRecord): string {
+  if (!isResumableError(record)) return ""
+  return `\n\nAgent ID: ${record.id}\n${resumeHintText(record)}`
+}
+
 /** Format a structured task notification matching Claude Code's <task-notification> XML. */
 function formatTaskNotification(
   record: AgentRecord,
@@ -418,6 +464,10 @@ function formatTaskNotification(
       : record.result
     : "No output."
 
+  const resumeHintXml = isResumableError(record)
+    ? `<resume-hint>${escapeXml(resumeHintText(record))}</resume-hint>`
+    : null
+
   return [
     `<task-notification>`,
     `<task-id>${record.id}</task-id>`,
@@ -431,6 +481,7 @@ function formatTaskNotification(
     `<summary>Agent "${escapeXml(record.description)}" ${record.status}${getStatusNote(record.status, record.stopReason)}</summary>`,
     `<result>${escapeXml(resultPreview)}</result>`,
     `<usage><total_tokens>${totalTokens}</total_tokens><tool_uses>${record.toolUses}</tool_uses>${ctxXml}${compactXml}${costXml}<duration_ms>${durationMs}</duration_ms></usage>`,
+    resumeHintXml,
     `</task-notification>`,
   ]
     .filter(Boolean)
@@ -2165,31 +2216,45 @@ export default function (pi: ExtensionAPI) {
     ctx: ExtensionContext,
     existing: AgentRecord,
     prompt: string,
-    opts: { outputTranscript: boolean; maxTurns?: number; toolCallId?: string },
+    opts: {
+      outputTranscript: boolean
+      maxTurns?: number
+      toolCallId?: string
+      model?: Model<any>
+      thinkingLevel?: ThinkingLevel
+    },
   ): Promise<AgentRecord | undefined> {
     const id = existing.id
     const joinMode = resolveJoinMode(defaultJoinMode, true)
-    // Assigned unconditionally: the completion notification carries this as
-    // `<tool-use-id>`, so a mention-resume (which passes none) has to CLEAR the
-    // id left by the spawn that created the record. Keeping it would point the
-    // orchestrator's new result at a tool call that was answered runs ago.
-    existing.toolCallId = opts.toolCallId
-    if (joinMode) existing.joinMode = joinMode
-    // Reuse the agent's transcript rather than starting a fresh one: the
-    // path is deterministic per agent+session, so writing an initial entry
-    // would truncate the previous run's turns (see ensureOutputFile).
-    if (opts.outputTranscript) {
-      existing.outputFile = createOutputFilePath(
-        ctx.cwd,
-        id,
-        ctx.sessionManager.getSessionId(),
-      )
-      ensureOutputFile(existing.outputFile)
-    }
+    const targetOutputFile = opts.outputTranscript
+      ? createOutputFilePath(ctx.cwd, id, ctx.sessionManager.getSessionId())
+      : undefined
     // Anchor streaming past the turns already on disk, captured BEFORE the
     // run starts. The resumed prompt lands as an ordinary user message at
     // this index, so it is written exactly once.
     const transcriptAnchor = existing.session?.messages.length ?? 0
+
+    // Defer mutating `existing` and touching the output file until the manager
+    // accepts the run (after any async `setModel` override succeeds), so a
+    // rejected or failed resume leaves the preserved record untouched.
+    let metadataCommitted = false
+    const commitMetadata = (rec: AgentRecord) => {
+      if (metadataCommitted) return
+      metadataCommitted = true
+      // Assigned unconditionally: the completion notification carries this as
+      // `<tool-use-id>`, so a mention-resume (which passes none) has to CLEAR the
+      // id left by the spawn that created the record. Keeping it would point the
+      // orchestrator's new result at a tool call that was answered runs ago.
+      rec.toolCallId = opts.toolCallId
+      if (joinMode) rec.joinMode = joinMode
+      // Reuse the agent's transcript rather than starting a fresh one: the
+      // path is deterministic per agent+session, so writing an initial entry
+      // would truncate the previous run's turns (see ensureOutputFile).
+      if (targetOutputFile) {
+        rec.outputFile = targetOutputFile
+        ensureOutputFile(targetOutputFile)
+      }
+    }
 
     const { state: bgState, callbacks: bgCallbacks } = createActivityTracker(
       opts.maxTurns,
@@ -2205,6 +2270,8 @@ export default function (pi: ExtensionAPI) {
     const record = await manager.resume(id, prompt, undefined, {
       isBackground: true,
       maxTurns: opts.maxTurns,
+      model: opts.model,
+      thinkingLevel: opts.thinkingLevel,
       onTurnEnd: bgCallbacks.onTurnEnd,
       onToolActivity: bgCallbacks.onToolActivity,
       onAssistantUsage: bgCallbacks.onAssistantUsage,
@@ -2214,6 +2281,7 @@ export default function (pi: ExtensionAPI) {
       // there is no subscription left behind for a later run to trip over.
       onStarted: () => {
         const rec = manager.getRecord(id)
+        if (rec) commitMetadata(rec)
         if (rec?.session && rec.outputFile) {
           rec.outputCleanup = streamToOutputFile(
             rec.session,
@@ -2226,6 +2294,7 @@ export default function (pi: ExtensionAPI) {
       },
     })
     if (!record) return undefined
+    commitMetadata(record)
 
     // Only a resume from an Agent call belongs to that call's turn.
     if (opts.toolCallId !== undefined) joinTurnGroup(id, joinMode)
@@ -2635,7 +2704,7 @@ Terse command-style prompts produce shallow, generic work.
       resume: Type.Optional(
         Type.String({
           description:
-            "Optional agent ID to resume from. Continues from previous context. Resumes detached like any other spawn; pass run_in_background: false to block and get the result inline. The resumed run gets a fresh max_turns budget. An agent can only be resumed once its current run has finished — use steer_subagent to reach one mid-run.",
+            "Optional agent ID to resume from. Continues from previous context (including after a transient network/provider error if the session was preserved). Resumes detached like any other spawn; pass run_in_background: false to block and get the result inline. Keeps the session's model and thinking level unless you explicitly pass model or thinking to switch them. The resumed run gets a fresh max_turns budget. An agent can only be resumed once its current run has finished — use steer_subagent to reach one mid-run.",
         }),
       ),
       isolated: Type.Optional(
@@ -2844,17 +2913,21 @@ Terse command-style prompts produce shallow, generic work.
       // transcript on disk. This is an ordinary spawn carrying a session file,
       // like the `@handle` path's, so it runs through the spawn branches below
       // and picks up the widget, fleet row, transcript, join batching and
-      // completion notification unchanged. Only the prompt, the turn budget and
-      // run_in_background carry over from the call: like a live resume, it
-      // ignores `subagent_type`, model, thinking and the rest. It runs under the
-      // agent type's current prompt and tools, on the model and thinking level
-      // its own session recorded (#462) — see the model resolution below.
-      // `schedule` is left to its own branch, which refuses the combination.
+      // completion notification unchanged. Only the prompt, the turn budget,
+      // run_in_background, and explicit model/thinking overrides carry over from
+      // the call: like a live resume, it ignores `subagent_type` and keeps the
+      // model and thinking level its own session recorded (#462) unless the
+      // caller explicitly passes `model` or `thinking` — see the model
+      // resolution below. `schedule` is left to its own branch, which refuses
+      // the combination.
+      // Treat blank filler `resume: ""` (#231) as omitted, matching the truthy
+      // checks below.
+      const resumeId = callParams.resume || undefined
       const saved =
-        callParams.resume !== undefined &&
+        resumeId !== undefined &&
         !callParams.schedule &&
-        manager.getRecord(callParams.resume) === undefined
-          ? findAgentRecordEntry(ctx, callParams.resume)
+        manager.getRecord(resumeId) === undefined
+          ? findAgentRecordEntry(ctx, resumeId)
           : undefined
       let reopenOptions:
         | {
@@ -2933,39 +3006,84 @@ Terse command-style prompts produce shallow, generic work.
       )
 
       // Resolve model from agent config first; tool-call params only fill gaps.
-      // A reopen resolves none: runAgent leaves the model and thinking level to
-      // the reopened session, which restores the ones the agent ran with. The
-      // agent file and the parent would both override them (#462).
-      let model = reopenOptions ? undefined : ctx.model
-      if (resolvedConfig.modelInput && !reopenOptions) {
-        const resolved = resolveModel(
-          resolvedConfig.modelInput,
-          ctx.modelRegistry,
-        )
-        if (typeof resolved === "string") {
-          if (resolvedConfig.modelFromParams) return textResult(resolved)
-          // config-specified: silent fallback to parent
-        } else {
-          model = resolved
+      // A resume/reopen keeps the session's own model and thinking level (#462)
+      // — neither the parent nor the agent file overrides them — unless the
+      // resume call explicitly passed `model` or `thinking` (e.g. to switch off
+      // a flaky provider while keeping collected context).
+      const rawLiveResumeTarget =
+        resumeId !== undefined && reopenOptions === undefined
+          ? manager.getRecord(resumeId)
+          : undefined
+      const liveResumeTarget =
+        rawLiveResumeTarget && isTopLevelAgent(rawLiveResumeTarget)
+          ? rawLiveResumeTarget
+          : undefined
+      const isResumeCall = reopenOptions !== undefined || resumeId !== undefined
+
+      let model = isResumeCall ? undefined : ctx.model
+      let thinking: ThinkingLevel | undefined = isResumeCall
+        ? undefined
+        : resolvedConfig.thinking
+
+      if (isResumeCall) {
+        if (reopenOptions !== undefined || liveResumeTarget !== undefined) {
+          const explicitModelInput = callParams.model || undefined
+          if (explicitModelInput) {
+            const resolved = resolveModel(explicitModelInput, ctx.modelRegistry)
+            if (typeof resolved === "string") return textResult(resolved)
+            model = resolved
+            const resumeAgentLabel = reopenOptions
+              ? (customConfig?.displayName ?? subagentType)
+              : (getAgentConfig(liveResumeTarget!.type)?.displayName ??
+                liveResumeTarget!.type)
+            const scopeVerdict = checkModelScope({
+              model,
+              cwd: ctx.cwd,
+              modelRegistry: ctx.modelRegistry,
+              callerSupplied: true,
+              agentLabel: resumeAgentLabel,
+              modelInput: explicitModelInput,
+            })
+            if (scopeVerdict.kind === "error")
+              return textResult(scopeVerdict.message)
+            if (scopeVerdict.kind === "warn")
+              ctx.ui.notify(scopeVerdict.message, "warning")
+          }
+          if (callParams.thinking) {
+            thinking = callParams.thinking as ThinkingLevel
+          }
         }
+      } else {
+        if (resolvedConfig.modelInput) {
+          const resolved = resolveModel(
+            resolvedConfig.modelInput,
+            ctx.modelRegistry,
+          )
+          if (typeof resolved === "string") {
+            if (resolvedConfig.modelFromParams) return textResult(resolved)
+            // config-specified: silent fallback to parent
+          } else {
+            model = resolved
+          }
+        }
+
+        // Scope validation: the effective resolved model is checked against the
+        // user's enabledModels list. Policy (hard error vs warn-and-proceed) lives
+        // in model-scope.ts so the nested delegation tools apply the same rule.
+        const scopeVerdict = checkModelScope({
+          model,
+          cwd: ctx.cwd,
+          modelRegistry: ctx.modelRegistry,
+          callerSupplied: resolvedConfig.modelFromParams,
+          agentLabel: customConfig?.displayName ?? subagentType,
+          modelInput: resolvedConfig.modelInput,
+        })
+        if (scopeVerdict.kind === "error")
+          return textResult(scopeVerdict.message)
+        if (scopeVerdict.kind === "warn")
+          ctx.ui.notify(scopeVerdict.message, "warning")
       }
 
-      // Scope validation: the effective resolved model is checked against the
-      // user's enabledModels list. Policy (hard error vs warn-and-proceed) lives
-      // in model-scope.ts so the nested delegation tools apply the same rule.
-      const scopeVerdict = checkModelScope({
-        model,
-        cwd: ctx.cwd,
-        modelRegistry: ctx.modelRegistry,
-        callerSupplied: resolvedConfig.modelFromParams,
-        agentLabel: customConfig?.displayName ?? subagentType,
-        modelInput: resolvedConfig.modelInput,
-      })
-      if (scopeVerdict.kind === "error") return textResult(scopeVerdict.message)
-      if (scopeVerdict.kind === "warn")
-        ctx.ui.notify(scopeVerdict.message, "warning")
-
-      const thinking = reopenOptions ? undefined : resolvedConfig.thinking
       const inheritContext = resolvedConfig.inheritContext
       const runInBackground = resolvedConfig.runInBackground
       const isolated = resolvedConfig.isolated
@@ -3029,8 +3147,12 @@ Terse command-style prompts produce shallow, generic work.
         thinking,
         // Only set where the agent file outranked the caller, so the surfaces can
         // disclose a parameter that was accepted but could not take effect (#182).
-        requestedThinking: resolvedConfig.overridden?.thinking,
-        requestedModel: askedModel,
+        // On resume/reopen, explicit caller model/thinking overrides win over the
+        // agent file, so never report frontmatter overrides from resolvedConfig.
+        requestedThinking: isResumeCall
+          ? undefined
+          : resolvedConfig.overridden?.thinking,
+        requestedModel: isResumeCall ? undefined : askedModel,
         // Explicit value only — the default fallback would just add noise.
         // Normalize so `0` (unlimited) doesn't surface as a misleading "max turns: 0".
         maxTurns: normalizeMaxTurns(resolvedConfig.maxTurns),
@@ -3059,10 +3181,9 @@ Terse command-style prompts produce shallow, generic work.
        * `detailBase` for a record that exists, which outranks it: the base is a
        * snapshot of what this call REQUESTED, and pi may have resolved a
        * different model or clamped the thinking level (agent-manager writes the
-       * effective values back when the session reports them). Resume goes
-       * further and ignores the model/thinking parameters outright — it runs on
-       * the session it is reopening — so rendering the base there advertises
-       * settings the run never used.
+       * effective values back when the session reports them, including after
+       * explicit model/thinking overrides on resume). Reading from the record
+       * keeps rendered details faithful to the session's actual settings.
        *
        * The mode label is rebuilt rather than carried over: it hangs off the
        * agent TYPE, not the invocation, so tags taken straight from
@@ -3175,16 +3296,18 @@ Terse command-style prompts produce shallow, generic work.
             )
           }
 
-          const record = await startBackgroundResume(
-            ctx,
-            existing,
-            params.prompt,
-            {
+          let record: AgentRecord | undefined
+          try {
+            record = await startBackgroundResume(ctx, existing, params.prompt, {
               outputTranscript,
               maxTurns: resumeMaxTurns,
               toolCallId,
-            },
-          )
+              model,
+              thinkingLevel: thinking,
+            })
+          } catch (err) {
+            return textResult(err instanceof Error ? err.message : String(err))
+          }
           if (!record) {
             return textResult(`Failed to resume agent "${params.resume}".`)
           }
@@ -3226,9 +3349,13 @@ Terse command-style prompts produce shallow, generic work.
         try {
           record = await manager.resume(params.resume, params.prompt, signal, {
             maxTurns: resumeMaxTurns,
+            model,
+            thinkingLevel: thinking,
             onTurnEnd: resumeCallbacks.onTurnEnd,
             onToolActivity: resumeCallbacks.onToolActivity,
           })
+        } catch (err) {
+          return textResult(err instanceof Error ? err.message : String(err))
         } finally {
           agentActivity.delete(existing.id)
           widget.markFinished(existing.id)
@@ -3248,7 +3375,7 @@ Terse command-style prompts produce shallow, generic work.
         // resume produced (never the previous turn's answer, #144).
         if (record.status === "error") {
           return textResult(
-            `Agent failed: ${record.error}${partialOutputSuffix(record)}`,
+            `Agent failed: ${record.error}${partialOutputSuffix(record)}${foregroundErrorResumeSuffix(record)}`,
             buildDetails(detailBaseFor(record), record, resumeState),
           )
         }
@@ -3562,7 +3689,7 @@ Terse command-style prompts produce shallow, generic work.
       if (record.status === "error") {
         // Error headline + any partial output the run produced before failing.
         return textResult(
-          `${fallbackNote}Agent failed: ${record.error}${partialOutputSuffix(record)}`,
+          `${fallbackNote}Agent failed: ${record.error}${partialOutputSuffix(record)}${foregroundErrorResumeSuffix(record)}`,
           details,
         )
       }

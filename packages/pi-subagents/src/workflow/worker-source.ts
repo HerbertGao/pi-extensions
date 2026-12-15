@@ -620,28 +620,18 @@ async function agentIn(scope, prompt, opts) {
   }
 
   // resume revives a child that already exists, so anything describing how to
-  // *start* one is not a thing this call gets to decide — the revived child
-  // keeps the agent, model and tool contract it was started with. Rejecting is
-  // the point: silently ignoring these opts would look like they applied.
+  // *start* its environment/tool contract cannot be changed here. model and
+  // effort ARE allowed on resume so a script can switch off a flaky provider
+  // while keeping the child's collected context.
   if (resume !== undefined) {
     if (agentType !== undefined) {
       throw new Error(
         "agent() opts.resume and opts.agentType are mutually exclusive: a resumed agent keeps the agent type it was started with."
       );
     }
-    if (model !== undefined) {
-      throw new Error(
-        "agent() opts.resume and opts.model are mutually exclusive: a resumed agent keeps the model it was started with."
-      );
-    }
     if (isolation !== undefined) {
       throw new Error(
         "agent() opts.resume and opts.isolation are mutually exclusive: a resumed agent keeps the working tree it was started in."
-      );
-    }
-    if (effort !== undefined) {
-      throw new Error(
-        "agent() opts.resume and opts.effort are mutually exclusive: a resumed agent keeps the reasoning effort it was started with."
       );
     }
     if (schema !== undefined) {

@@ -170,6 +170,12 @@ export interface WorkflowSpawnResult {
    * decision and the error shaping still happen there, in one place.
    */
   gate?: WorkflowGateResult
+  /**
+   * True on a failed run whose child session is still preserved and safe to
+   * continue via `agent(prompt, { resume: label })` (e.g. a mid-run transient
+   * provider/network error), as opposed to a child that failed before starting.
+   */
+  resumable?: boolean
 }
 
 /** Outcome of a `gate` command. `output` is what the user is shown when it fails. */
@@ -215,6 +221,7 @@ export interface WorkflowHost {
      */
     onResolved?: WorkflowSpawnRequest["onResolved"],
     onProgress?: WorkflowSpawnRequest["onProgress"],
+    options?: { model?: string; effort?: string },
   ): Promise<WorkflowSpawnResult>
   /**
    * Run a `gate` command and report whether it passed.
@@ -968,7 +975,7 @@ export async function runWorkflow(
         payload.label ?? resumed?.label ?? derivedLabel(payload.prompt)
       const agentType =
         resumed?.agentType ?? payload.agentType ?? "general-purpose"
-      const model = resumed !== undefined ? resumed.model : payload.model
+      const model = payload.model ?? resumed?.model
       const isolation =
         resumed !== undefined ? resumed.isolation : payload.isolation
       openLaunches.set(callId, label)
@@ -1190,6 +1197,17 @@ export async function runWorkflow(
 
           let result: WorkflowSpawnResult
           try {
+            const resumeOptions =
+              payload.model !== undefined || payload.effort !== undefined
+                ? {
+                    ...(payload.model !== undefined
+                      ? { model: payload.model }
+                      : {}),
+                    ...(payload.effort !== undefined
+                      ? { effort: payload.effort }
+                      : {}),
+                  }
+                : undefined
             result =
               resumed !== undefined && resumeAgent !== undefined
                 ? await resumeAgent(
@@ -1197,6 +1215,7 @@ export async function runWorkflow(
                     payload.prompt,
                     onResolved,
                     onProgress,
+                    ...(resumeOptions !== undefined ? [resumeOptions] : []),
                   )
                 : await host.spawnAgent({
                     agentId,
@@ -1230,10 +1249,12 @@ export async function runWorkflow(
                     onProgress,
                   })
             updateCounters(result)
-            if (result.ok) {
-              // Recorded before the gate runs: the child itself finished, so it is
-              // resumable even when its gate rejects the work — "here is what the
-              // gate said, fix it" is the loop this exists for.
+            if (result.ok || (result.resumable && resumed === undefined)) {
+              // Recorded before the gate runs — and for a failed initial child
+              // whose session was preserved (`resumable: true`), so a script
+              // can recover mid-run network/provider failures via
+              // `{ resume: label }`. A failed resume leaves the existing entry
+              // untouched so a rejected override model never overwrites it.
               completedByLabel.set(label, {
                 agentId,
                 label,
@@ -1241,6 +1262,8 @@ export async function runWorkflow(
                 ...(model !== undefined ? { model } : {}),
                 ...(isolation !== undefined ? { isolation } : {}),
               })
+            }
+            if (result.ok) {
               // Re-checked here, not just in the child's tool: this is the one
               // place that decides the script's value matches the schema it
               // asked for, so a host that ignored `schema` fails loudly instead

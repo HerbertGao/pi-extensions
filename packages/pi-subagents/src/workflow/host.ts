@@ -33,6 +33,7 @@
  */
 
 import { existsSync } from "node:fs"
+import type { Model } from "@earendil-works/pi-ai"
 import type {
   ExtensionAPI,
   ExtensionContext,
@@ -206,6 +207,11 @@ function toSpawnResult(
     ...common,
     ok: false,
     error: record.error ?? `Agent ${record.status}.`,
+    ...(record.status === "error" &&
+    (record.session !== undefined || record.sessionFile !== undefined) &&
+    !worktreeLost(record)
+      ? { resumable: true }
+      : {}),
   }
 }
 
@@ -237,6 +243,15 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
       sessionFile: record.sessionFile,
       worktreeLost: worktreeLost(record),
     })
+  }
+  const isTargetResumable = (id: string): boolean => {
+    const live = manager.getRecord(id)
+    if (live?.session !== undefined && !worktreeLost(live)) return true
+    const kept = settled.get(id)
+    return (
+      kept !== undefined &&
+      reopenTarget(kept.type, kept.sessionFile, kept.worktreeLost).ok
+    )
   }
   /**
    * scopeModels warnings already toasted, so a fan-out that pins one
@@ -287,6 +302,7 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
     prompt: string,
     onResolved: WorkflowSpawnRequest["onResolved"],
     onProgress: WorkflowSpawnRequest["onProgress"],
+    overrides?: { model?: Model<any>; thinkingLevel?: ThinkingLevel },
   ): Promise<WorkflowSpawnResult> {
     const kept = settled.get(id)
     if (kept === undefined)
@@ -317,6 +333,20 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
           description: kept.description,
           resumeSessionFile: reopen.sessionFile,
           reclaim: { id },
+          ...(overrides?.model !== undefined ? { model: overrides.model } : {}),
+          ...(overrides?.thinkingLevel !== undefined
+            ? {
+                thinkingLevel: overrides.thinkingLevel,
+                invocation: { thinking: overrides.thinkingLevel },
+              }
+            : {}),
+          onSessionCreated: () => {
+            const rec = manager.getRecord(id)
+            if (rec !== undefined) {
+              const info = resolvedInfo(rec)
+              if (info !== undefined) onResolved?.(info)
+            }
+          },
           ...(config?.isolated !== undefined
             ? { isolated: config.isolated }
             : {}),
@@ -342,6 +372,7 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
       return {
         ok: false,
         error: error instanceof Error ? error.message : String(error),
+        ...(isTargetResumable(id) ? { resumable: true } : {}),
       }
     }
   }
@@ -568,7 +599,7 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
       if (id !== undefined) manager.abort(id)
     },
 
-    async resumeAgent(agentId, prompt, onResolved, onProgress) {
+    async resumeAgent(agentId, prompt, onResolved, onProgress, options) {
       const id = records.get(agentId)
       if (id === undefined) {
         return {
@@ -580,21 +611,71 @@ export function createWorkflowHost(deps: WorkflowHostOptions): WorkflowHost {
       // only what this continuation adds.
       const previous = manager.getRecord(id)
       const baseline = previous === undefined ? undefined : usageSince(previous)
-      const record = await manager.resume(
-        id,
-        prompt,
-        deps.signal,
-        progressHooks(() => {
-          const current = manager.getRecord(id)
-          if (current !== undefined) onProgress?.(usageSince(current, baseline))
-        }),
-      )
+      const targetType = previous?.type ?? settled.get(id)?.type ?? agentId
+
+      let model: Model<any> | undefined
+      if (options?.model !== undefined) {
+        const resolved = resolveModel(options.model, ctx.modelRegistry)
+        if (typeof resolved === "string") {
+          return {
+            ok: false,
+            error: resolved,
+            ...(isTargetResumable(id) ? { resumable: true } : {}),
+          }
+        }
+        model = resolved
+        const scopeVerdict = checkModelScope({
+          model,
+          cwd: ctx.cwd,
+          modelRegistry: ctx.modelRegistry,
+          callerSupplied: true,
+          agentLabel: getAgentConfig(targetType)?.displayName ?? targetType,
+          modelInput: options.model,
+        })
+        if (scopeVerdict.kind === "error") {
+          return {
+            ok: false,
+            error: scopeVerdict.message,
+            ...(isTargetResumable(id) ? { resumable: true } : {}),
+          }
+        }
+        if (
+          scopeVerdict.kind === "warn" &&
+          !warnedScopeMessages.has(scopeVerdict.message)
+        ) {
+          warnedScopeMessages.add(scopeVerdict.message)
+          ctx.ui.notify(scopeVerdict.message, "warning")
+        }
+      }
+      const thinkingLevel = options?.effort as ThinkingLevel | undefined
+
+      let record: AgentRecord | undefined
+      try {
+        record = await manager.resume(id, prompt, deps.signal, {
+          ...progressHooks(() => {
+            const current = manager.getRecord(id)
+            if (current !== undefined)
+              onProgress?.(usageSince(current, baseline))
+          }),
+          ...(model !== undefined ? { model } : {}),
+          ...(thinkingLevel !== undefined ? { thinkingLevel } : {}),
+        })
+      } catch (error) {
+        return {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+          ...(isTargetResumable(id) ? { resumable: true } : {}),
+        }
+      }
       // No live session: the manager evicted the child, or it never got as far
       // as having one. `reopenAgent` refuses the second with the reason — and a
       // record still in memory without a session is refused by the manager,
       // which never reopens an id that is still live.
       if (record === undefined)
-        return reopenAgent(id, prompt, onResolved, onProgress)
+        return reopenAgent(id, prompt, onResolved, onProgress, {
+          model,
+          thinkingLevel,
+        })
       // The resumed row is built from scratch, so it has to be told the same
       // thing the first one was — the child's session already exists, so this is
       // simply read back rather than waited for. The id goes first for the same

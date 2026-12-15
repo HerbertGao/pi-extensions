@@ -485,13 +485,13 @@ describe("Agent({ resume }) of an evicted agent keeps its own model and thinking
     expect(options.thinkingLevel).toBeUndefined()
   })
 
-  it("does not apply a model or thinking level passed with the resume", async () => {
+  it("applies a model and thinking level passed explicitly with the resume", async () => {
     const branch: any[] = []
     const id = await ranOnB(branch)
 
-    settleWithSession("RESUMED-RUN", sessionFile, modelB, "high")
+    settleWithSession("RESUMED-RUN", sessionFile, modelA, "low")
     const { agent } = bootWith(branch, modelA, "medium")
-    await agent({
+    const res = await agent({
       prompt: "Continue.",
       resume: id,
       model: "pA/model-a",
@@ -500,8 +500,9 @@ describe("Agent({ resume }) of an evicted agent keeps its own model and thinking
     })
 
     const options = vi.mocked(runAgent).mock.lastCall![3] as any
-    expect(options.model).toBeUndefined()
-    expect(options.thinkingLevel).toBeUndefined()
+    expect(options.model).toBe(modelA)
+    expect(options.thinkingLevel).toBe("low")
+    expect((res as any).details.modelName).toBe("model a")
   })
 
   it("does not apply the agent file's model or thinking level to the reopen", async () => {
@@ -524,6 +525,34 @@ describe("Agent({ resume }) of an evicted agent keeps its own model and thinking
     expect(vi.mocked(runAgent).mock.lastCall![1]).toBe("pinned")
     expect(options.model).toBeUndefined()
     expect(options.thinkingLevel).toBeUndefined()
+  })
+
+  it("lets explicit model/thinking override a frontmatter-pinned agent on reopen without bogus override tags", async () => {
+    const agentsDir = join(hermetic!.dir, ".pi", "agents")
+    mkdirSync(agentsDir, { recursive: true })
+    writeFileSync(
+      join(agentsDir, "pinned.md"),
+      "---\ndescription: Pinned\nmodel: pA/model-a\nthinking: low\n---\nYou are pinned.\n",
+    )
+    const branch: any[] = []
+    const id = await ranOnB(branch, { subagent_type: "pinned" })
+
+    settleWithSession("RESUMED-RUN", sessionFile, modelB, "high")
+    const { agent } = bootWith(branch, modelA, "medium")
+    const res = await agent({
+      prompt: "Continue.",
+      resume: id,
+      model: "pB/model-b",
+      thinking: "high",
+      run_in_background: false,
+    })
+
+    const options = vi.mocked(runAgent).mock.lastCall![3] as any
+    expect(options.model).toBe(modelB)
+    expect(options.thinkingLevel).toBe("high")
+    expect((res as any).details.tags ?? []).not.toEqual(
+      expect.arrayContaining([expect.stringContaining("asked")]),
+    )
   })
 })
 
@@ -784,5 +813,123 @@ describe("a workflow's resume once the manager evicted the child", () => {
       error: "Agent child-7 cannot be resumed — its session is gone.",
     })
     expect(stub.spawnAndWait).toHaveBeenCalledTimes(1)
+  })
+
+  it("marks a failed child with a preserved session as resumable and forwards model/effort overrides on resume", async () => {
+    const modelB = { provider: "pB", id: "model-b", name: "Model B" }
+    const stub = evictingManager(sessionFile, {
+      status: "error",
+      error: "Connection error.: read ECONNRESET",
+    })
+    const host = createWorkflowHost({
+      pi: {} as any,
+      ctx: ctx({
+        modelRegistry: {
+          find: (p: string, id: string) =>
+            p === "pB" && id === "model-b" ? modelB : undefined,
+          getAvailable: () => [modelB],
+        },
+      }),
+      manager: stub.manager,
+      workflowId: "wf-1",
+    })
+
+    const first = await host.spawnAgent(request)
+    expect(first).toMatchObject({ ok: false, resumable: true })
+
+    const resumed = await host.resumeAgent?.(
+      "wf-agent-0",
+      "continue",
+      undefined,
+      undefined,
+      { model: "pB/model-b", effort: "low" },
+    )
+    expect(resumed).toMatchObject({ ok: true, text: "fixed" })
+    const [, , , , reopenOpts] = stub.spawnAndWait.mock.calls[1]
+    expect(reopenOpts).toMatchObject({
+      resumeSessionFile: sessionFile,
+      model: modelB,
+      thinkingLevel: "low",
+      invocation: { thinking: "low" },
+    })
+  })
+
+  it("forwards model/effort on live workflow resume and reports resumable accurately on bad model", async () => {
+    const modelB = { provider: "pB", id: "model-b", name: "Model B" }
+    const liveRecord = {
+      id: "child-live",
+      type: "general-purpose",
+      description: "worker",
+      status: "error",
+      error: "Connection error.",
+      toolUses: 3,
+      startedAt: 0,
+      lifetimeUsage: { input: 0, output: 0, cacheWrite: 0 },
+      compactionCount: 0,
+      session: { dispose: vi.fn() },
+      sessionFile,
+    } as unknown as AgentRecord
+    const spawnAndWait = vi.fn(async (_pi, _ctx, _t, _p, _o, onSpawned) => {
+      onSpawned?.(liveRecord.id)
+      return { id: liveRecord.id, record: liveRecord }
+    })
+    const resume = vi.fn(async () => ({
+      ...liveRecord,
+      status: "completed",
+      result: "ok",
+    }))
+    const host = createWorkflowHost({
+      pi: {} as any,
+      ctx: ctx({
+        modelRegistry: {
+          find: (p: string, id: string) =>
+            p === "pB" && id === "model-b" ? modelB : undefined,
+          getAvailable: () => [modelB],
+        },
+      }),
+      manager: {
+        spawnAndWait,
+        resume,
+        getRecord: (id: string) =>
+          id === liveRecord.id ? liveRecord : undefined,
+        abort: vi.fn(),
+      } as unknown as AgentManager,
+      workflowId: "wf-1",
+    })
+
+    const first = await host.spawnAgent(request)
+    expect(first).toMatchObject({ ok: false, resumable: true })
+
+    // Invalid model fails cleanly but keeps resumable: true while the session is intact.
+    const bad = await host.resumeAgent?.(
+      "wf-agent-0",
+      "retry",
+      undefined,
+      undefined,
+      {
+        model: "no-such/zzz-nonexistent",
+      },
+    )
+    expect(bad).toMatchObject({ ok: false, resumable: true })
+    expect(resume).not.toHaveBeenCalled()
+
+    // Valid model/effort forwards to manager.resume.
+    const ok = await host.resumeAgent?.(
+      "wf-agent-0",
+      "retry",
+      undefined,
+      undefined,
+      {
+        model: "pB/model-b",
+        effort: "high",
+      },
+    )
+    expect(ok).toMatchObject({ ok: true, text: "ok" })
+    expect(resume).toHaveBeenCalledWith(
+      liveRecord.id,
+      "retry",
+      undefined,
+      expect.objectContaining({ model: modelB, thinkingLevel: "high" }),
+    )
   })
 })
