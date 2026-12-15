@@ -35,6 +35,8 @@ interface GateCall {
 interface ResumeCall {
   agentId: string
   prompt: string
+  model?: string
+  effort?: string
 }
 
 interface Stub {
@@ -88,10 +90,20 @@ function stubHost(options?: {
           ? await options.gate(command)
           : { ok: true, output: "" }
       },
-      async resumeAgent(agentId, prompt) {
-        resumeCalls.push({ agentId, prompt })
+      async resumeAgent(agentId, prompt, _onResolved, _onProgress, resumeOpts) {
+        const call: ResumeCall = {
+          agentId,
+          prompt,
+          ...(resumeOpts?.model !== undefined
+            ? { model: resumeOpts.model }
+            : {}),
+          ...(resumeOpts?.effort !== undefined
+            ? { effort: resumeOpts.effort }
+            : {}),
+        }
+        resumeCalls.push(call)
         return options?.resume
-          ? await options.resume({ agentId, prompt })
+          ? await options.resume(call)
           : { ok: true, text: `resumed:${prompt}` }
       },
     },
@@ -473,6 +485,73 @@ describe("resume", () => {
     expect(result.error).toContain("No agent has completed yet.")
   })
 
+  it("resumes a failed child when the host marks its session resumable and forwards model/effort overrides", async () => {
+    const { host, resumeCalls } = stubHost({
+      reply: () => ({
+        ok: false,
+        error: "Connection error.: read ECONNRESET",
+        resumable: true,
+      }),
+    })
+    const result = await run(
+      [
+        'const first = await agent("review", { label: "cr", model: "flaky" });',
+        'const second = first ?? await agent("continue", { resume: "cr", model: "stable", effort: "low" });',
+        "return [first, second];",
+      ].join("\n"),
+      { host },
+    )
+    expect(result.status).toBe("completed")
+    expect(result.value).toEqual([null, "resumed:continue"])
+    expect(resumeCalls).toEqual([
+      {
+        agentId: "wf-agent-0",
+        prompt: "continue",
+        model: "stable",
+        effort: "low",
+      },
+    ])
+  })
+
+  it("does not overwrite a label's recorded model when a resumed attempt fails", async () => {
+    let attempt = 0
+    const { host, resumeCalls } = stubHost({
+      reply: () => ({
+        ok: false,
+        error: "Connection error.",
+        resumable: true,
+      }),
+      resume: () => {
+        attempt++
+        return attempt === 1
+          ? { ok: false, error: "No API key for broken", resumable: true }
+          : { ok: true, text: "recovered" }
+      },
+    })
+    const seen: WorkflowEntry[][] = []
+    const result = await run(
+      [
+        'await agent("review", { label: "cr", model: "original" });',
+        'await agent("try bad", { resume: "cr", model: "broken" });',
+        'return await agent("try default", { resume: "cr" });',
+      ].join("\n"),
+      {
+        host,
+        onProgress(e) {
+          seen.push([...e])
+        },
+      },
+    )
+    expect(result.status).toBe("completed")
+    expect(result.value).toBe("recovered")
+    expect(resumeCalls).toEqual([
+      { agentId: "wf-agent-0", prompt: "try bad", model: "broken" },
+      { agentId: "wf-agent-0", prompt: "try default" },
+    ])
+    // Third row (index 2) inherits "original", not the rejected "broken".
+    expect(latest(seen.at(-1) ?? [], 2)?.model).toBe("original")
+  })
+
   it("fails the run rather than starting a fresh child when the host cannot resume", async () => {
     const { host } = stubHost()
     const resumeless: WorkflowHost = {
@@ -505,19 +584,9 @@ describe("resume", () => {
         "agent() opts.resume and opts.agentType are mutually exclusive",
       ],
       [
-        "model",
-        'await agent("b", { resume: "impl", model: "haiku" });',
-        "agent() opts.resume and opts.model are mutually exclusive",
-      ],
-      [
         "isolation",
         'await agent("b", { resume: "impl", isolation: "worktree" });',
         "agent() opts.resume and opts.isolation are mutually exclusive",
-      ],
-      [
-        "effort",
-        'await agent("b", { resume: "impl", effort: "high" });',
-        "agent() opts.resume and opts.effort are mutually exclusive",
       ],
     ]
 

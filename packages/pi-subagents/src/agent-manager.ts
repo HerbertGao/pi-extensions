@@ -376,6 +376,10 @@ interface ResumeOptions {
    * counted afresh from the resume prompt (#368).
    */
   maxTurns?: number
+  /** Explicit model override for the resumed turn; omit to keep the session's model. */
+  model?: Model<any>
+  /** Explicit thinking level override for the resumed turn; omit to keep the session's level. */
+  thinkingLevel?: ThinkingLevel
   /** Called at the end of each resumed turn with the count since the resume. */
   onTurnEnd?: (turnCount: number) => void
   /** Called on tool start/end with activity info (for streaming progress to UI). */
@@ -463,6 +467,8 @@ export class AgentManager {
   /** Base repos worktrees were created from — so dispose() can prune them all,
    *  not just the parent repo (caller-supplied cwd can target other repos). */
   private worktreeRepos = new Set<string>()
+  /** Agent IDs currently awaiting an async pre-resume override (e.g. setModel). */
+  private resuming = new Set<string>()
 
   /**
    * Startup phases, keyed by agent id. `spawn()` still returns synchronously,
@@ -1475,6 +1481,41 @@ export class AgentManager {
     return true
   }
 
+  /** Apply an explicit model switch to an idle live session before resuming it. */
+  private async applyResumeModelOverride(
+    record: AgentRecord,
+    model: Model<any>,
+  ): Promise<void> {
+    const session = record.session
+    if (!session || typeof session.setModel !== "function") return
+    await session.setModel(model)
+    record.invocation ??= {}
+    Object.assign(record.invocation, describeModel(session.model ?? model))
+    delete record.invocation.requestedModel
+    delete record.invocation.requestedThinking
+    if (session.thinkingLevel) {
+      record.invocation.thinking = session.thinkingLevel
+    }
+  }
+
+  /** Apply an explicit thinking level switch to an idle live session before resuming it. */
+  private applyResumeThinkingOverride(
+    record: AgentRecord,
+    thinkingLevel: ThinkingLevel,
+  ): void {
+    const session = record.session
+    if (!session || typeof session.setThinkingLevel !== "function") return
+    session.setThinkingLevel(thinkingLevel)
+    record.invocation ??= {}
+    const effective = session.thinkingLevel ?? thinkingLevel
+    record.invocation.thinking = effective
+    if (effective !== thinkingLevel) {
+      record.invocation.requestedThinking = thinkingLevel
+    } else {
+      delete record.invocation.requestedThinking
+    }
+  }
+
   /**
    * Resume an existing agent session with a new prompt.
    */
@@ -1486,6 +1527,31 @@ export class AgentManager {
   ): Promise<AgentRecord | undefined> {
     const record = this.agents.get(id)
     if (!record?.session) return undefined
+    // Never re-enter a run that is still in flight — or mutate its session
+    // model/thinking while a turn or another pre-resume switch is active.
+    if (
+      record.status === "running" ||
+      record.status === "queued" ||
+      this.resuming.has(id)
+    )
+      return undefined
+
+    // Explicit overrides only: omitting them keeps the session's own model and
+    // thinking level (#462). Keeping the model await conditional preserves the
+    // synchronous status transition for callers that pass neither.
+    if (options?.model !== undefined) {
+      this.resuming.add(id)
+      try {
+        await this.applyResumeModelOverride(record, options.model)
+      } finally {
+        this.resuming.delete(id)
+      }
+      // Re-verify after awaiting: e.g. dispose() could have cleared the map.
+      if (this.agents.get(id) !== record || !record.session) return undefined
+    }
+    if (options?.thinkingLevel !== undefined) {
+      this.applyResumeThinkingOverride(record, options.thinkingLevel)
+    }
 
     // Background resume: settle asynchronously and notify on completion exactly
     // like a background spawn, returning immediately with the record still
@@ -1494,18 +1560,6 @@ export class AgentManager {
     // returned before its background branch, and resume() only ever awaited
     // inline), so a resumed agent always blocked the caller until it finished.
     if (options?.isBackground) {
-      // Never re-enter a run that is still in flight. Detaching means the caller
-      // gets control back while the record stays "running", so nothing stops the
-      // model from resuming the same agent again. Starting a second run would
-      // overwrite record.abortController — orphaning the live run beyond the
-      // reach of `/agents` stop and abortAll() — double-count the pool slot, and
-      // then reject from session.prompt() with "Agent is already processing",
-      // whose settle path would abort the LIVE run's children and report a
-      // failure for a run that is still going. Refuse instead, leaving the
-      // record untouched; the caller decides whether to wait or steer.
-      if (record.status === "running" || record.status === "queued")
-        return undefined
-
       record.isBackground = true
       record.resultConsumed = false
       record.result = undefined
@@ -1788,6 +1842,11 @@ export class AgentManager {
     return this.agents.get(id)
   }
 
+  /** Whether `id` is currently awaiting an async pre-resume override (e.g. setModel). */
+  isResuming(id: string): boolean {
+    return this.resuming.has(id)
+  }
+
   /** Handles already in use, so a fresh spawn can pick an unclaimed one. */
   private takenHandles(): Set<string> {
     const taken = new Set<string>()
@@ -2015,7 +2074,12 @@ export class AgentManager {
   private cleanup() {
     const cutoff = Date.now() - 10 * 60_000
     for (const [id, record] of this.agents) {
-      if (record.status === "running" || record.status === "queued") continue
+      if (
+        record.status === "running" ||
+        record.status === "queued" ||
+        this.resuming.has(id)
+      )
+        continue
       if ((record.completedAt ?? 0) >= cutoff) continue
       // A nested child runs in memory, so eviction is final, and its parent is
       // its only reader: keep it while the parent stays. The map is in spawn
@@ -2040,14 +2104,24 @@ export class AgentManager {
    */
   clearCompleted(skipUnconsumed = false): void {
     for (const [id, record] of this.agents) {
-      if (record.status === "running" || record.status === "queued") continue
+      if (
+        record.status === "running" ||
+        record.status === "queued" ||
+        this.resuming.has(id)
+      )
+        continue
       if (skipUnconsumed && !record.resultConsumed) continue
       this.removeRecord(id, record)
     }
     // One pass reaches grandchildren too: the map is in spawn order, so a
     // parent is visited, and removed, before its children.
     for (const [id, record] of this.agents) {
-      if (record.status === "running" || record.status === "queued") continue
+      if (
+        record.status === "running" ||
+        record.status === "queued" ||
+        this.resuming.has(id)
+      )
+        continue
       if (
         record.parentAgentId === undefined ||
         this.agents.has(record.parentAgentId)
