@@ -1,5 +1,12 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.15
+
+### Patch Changes
+
+- Updated dependencies [[`78b36a8`](https://github.com/HerbertGao/pi-extensions/commit/78b36a80768964ac7ab0bd665e719bd1eb284fe9)]:
+  - @herbertgao/pi-subagents@0.27.0
+
 ## 2026.12.14
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0-local.2
+
+### Minor Changes
+
+- [#484](https://github.com/HerbertGao/pi-extensions/pull/484) [`78b36a8`](https://github.com/HerbertGao/pi-extensions/commit/78b36a80768964ac7ab0bd665e719bd1eb284fe9) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Surface resume hints (and foreground Agent IDs) when subagents fail with preserved progress, allow explicit `model`/`thinking` overrides on `Agent({ resume })` across live and evicted sessions, and allow `SubagentWorkflow` scripts to resume failed children with preserved sessions and switch `model`/`effort` on resume.
+
 ## 0.27.0-local.1
 
 ### Minor Changes

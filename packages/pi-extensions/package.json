@@ -1,6 +1,6 @@
 {
   "name": "@herbertgao/pi-extensions",
-  "version": "2026.12.14",
+  "version": "2026.12.15",
   "description": "Aggregate installer for HerbertGao-maintained Pi extensions.",
   "keywords": [
     "extensions",
@@ -42,7 +42,7 @@
     "@herbertgao/pi-cc-extensions": "1.0.26-local.1",
     "@herbertgao/pi-impeccable": "0.7.6",
     "@herbertgao/pi-inline-skill-commands": "0.2.0",
-    "@herbertgao/pi-subagents": "0.27.0-local.1",
+    "@herbertgao/pi-subagents": "0.27.0-local.2",
     "@herbertgao/sol-pi": "0.4.3",
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
     "@juicesharp/rpiv-config": "^2.16.0",
