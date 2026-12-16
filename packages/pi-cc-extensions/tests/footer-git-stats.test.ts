@@ -4,7 +4,12 @@ import { mkdtempSync, mkdirSync, rmSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { parseGitStatus, readGitStats } from "../extensions/feature/shell/git-stats.ts";
+import {
+	backoffAfterQuery,
+	hasTrackedChanges,
+	parseGitStatus,
+	readGitStats,
+} from "../extensions/feature/shell/git-stats.ts";
 import { repository } from "./helpers/git-repo.ts";
 
 test("working preserves HEAD-relative staged/unstaged net stats and excludes untracked files", async (t) => {
@@ -73,6 +78,18 @@ test("readGitStats does not refresh or lock .git/index", async (t) => {
 	const after = statSync(indexPath, { bigint: true });
 	assert.equal(after.ino, before.ino);
 	assert.equal(after.mtimeNs, before.mtimeNs);
+});
+
+test("hasTrackedChanges ignores branch header and untracked files only", () => {
+	assert.equal(hasTrackedChanges("## main\n?? new.txt\n"), false);
+	assert.equal(hasTrackedChanges("## main\n M tracked.txt\n"), true);
+});
+
+test("backoffAfterQuery returns zero for fast queries and backs off slow ones", () => {
+	assert.equal(backoffAfterQuery(0), 0);
+	assert.equal(backoffAfterQuery(500), 0);
+	const slow = backoffAfterQuery(2000);
+	assert.ok(slow >= 10_000 && slow <= 5 * 60_000);
 });
 
 test("parseGitStatus maps porcelain to Starship-style symbols", () => {

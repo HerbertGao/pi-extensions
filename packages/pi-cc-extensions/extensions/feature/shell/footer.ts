@@ -38,7 +38,12 @@ import {
 	visibleFooterPluginTexts,
 	type FooterChipLayout,
 } from "./footer-layout.ts";
-import { createGitStatsRefresher, readGitStats, type GitStats } from "./git-stats.ts";
+import {
+	createGitStatsRefresher,
+	readGitStats,
+	refreshGitIndex,
+	type GitStats,
+} from "./git-stats.ts";
 import { formatSessionTokenTotal, sessionEntryTokens } from "./session-tokens.ts";
 import { MCP_STATUS_KEY, buildMcpChip } from "./mcp-chip.ts";
 import { inputTextIndent } from "./prompt-editor.ts";
@@ -154,6 +159,8 @@ export function isUsingSubscription(
 }
 
 const GIT_REFRESH_INTERVAL_MS = 10_000;
+// Jitter keeps several sessions that started together from polling in lockstep.
+const GIT_REFRESH_JITTER = 0.2;
 const USAGE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 // 后台连接 MCP 服务器不会触发 footer 重绘，靠这个兜底轮询把芯片刷出来
 const MCP_REFRESH_INTERVAL_MS = 5_000;
@@ -374,6 +381,7 @@ const createCustomFooterFactory =
 		const gitRefresher = createGitStatsRefresher({
 			getMode: () => config.footerGitStatsMode,
 			query: (mode, signal) => readGitStats(ctx.cwd, mode, signal),
+			onSlowQuery: () => void refreshGitIndex(ctx.cwd),
 			onChange: (next) => {
 				gitStats = next;
 				tui.requestRender();
@@ -381,8 +389,18 @@ const createCustomFooterFactory =
 		});
 		refreshCurrentGitStats = gitRefresher.refresh;
 		gitRefresher.refresh();
-		const gitRefreshTimer = setInterval(() => gitRefresher.refresh(), GIT_REFRESH_INTERVAL_MS);
-		gitRefreshTimer.unref?.();
+		let gitRefreshTimer: NodeJS.Timeout | undefined;
+		const scheduleGitRefresh = () => {
+			const delay =
+				GIT_REFRESH_INTERVAL_MS * (1 - GIT_REFRESH_JITTER + Math.random() * GIT_REFRESH_JITTER * 2);
+			gitRefreshTimer = setTimeout(() => {
+				if (disposed) return;
+				gitRefresher.refresh();
+				scheduleGitRefresh();
+			}, delay);
+			gitRefreshTimer.unref?.();
+		};
+		scheduleGitRefresh();
 
 		const refreshUsage = () => {
 			if (disposed) return;
@@ -697,7 +715,7 @@ const createCustomFooterFactory =
 				gitRefresher.dispose();
 				usageAbort?.abort();
 				usageAbort = undefined;
-				clearInterval(gitRefreshTimer);
+				clearTimeout(gitRefreshTimer);
 				clearInterval(usageRefreshTimer);
 				clearInterval(mcpRefreshTimer);
 				unsubBranch();

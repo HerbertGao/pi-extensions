@@ -46,9 +46,9 @@
   },
   "x-upstream": {
     "package": "impeccable",
-    "version": "4.13.14",
-    "reviewedVersion": "4.13.14",
+    "version": "4.13.16",
+    "reviewedVersion": "4.13.16",
     "repository": "https://github.com/pbakaus/impeccable",
-    "commit": "ee4f1db4a9498ebe4a10b9654a97e78f415a2a23"
+    "commit": "df119e726bdb4cb2d3a86a9c45b91eaaaabb5135"
   }
 }
