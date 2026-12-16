@@ -4,6 +4,9 @@ import type { FooterGitStatsMode } from "../../config/config.ts";
 export type GitStats = { add: number; del: number; status?: string };
 
 const GIT_TIMEOUT_MS = 2000;
+// update-index --refresh only runs after a slow footer scan; give it more room than
+// status/diff queries but still terminate runaway children.
+const GIT_INDEX_REFRESH_TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 // A scan this slow is costing real CPU; wait longer before starting the next one.
 const SLOW_QUERY_MS = 1000;
@@ -38,10 +41,17 @@ async function killProcessTree(child: ChildProcess): Promise<void> {
 export function runProcess(
 	file: string,
 	args: string[],
-	options: { cwd?: string; timeoutMs?: number; maxBuffer?: number; signal?: AbortSignal } = {},
+	options: {
+		cwd?: string;
+		timeoutMs?: number;
+		maxBuffer?: number;
+		signal?: AbortSignal;
+		/** After a timeout, send SIGTERM and wait before SIGKILL (index updates). */
+		gracefulShutdownMs?: number;
+	} = {},
 ): Promise<string> {
 	return new Promise((resolve, reject) => {
-		const { signal, timeoutMs, maxBuffer = MAX_OUTPUT_BYTES } = options;
+		const { signal, timeoutMs, maxBuffer = MAX_OUTPUT_BYTES, gracefulShutdownMs } = options;
 		if (signal?.aborted) {
 			reject(new Error("Aborted"));
 			return;
@@ -77,7 +87,21 @@ export function runProcess(
 			if (terminating || settled) return;
 			terminating = true;
 			const fail = () => settle(() => reject(new Error(message)));
-			void killProcessTree(child).then(fail, fail);
+			const forceKill = () => void killProcessTree(child).then(fail, fail);
+			if (gracefulShutdownMs !== undefined && child.pid !== undefined) {
+				try {
+					process.kill(-child.pid, "SIGTERM");
+				} catch {
+					try {
+						child.kill("SIGTERM");
+					} catch {}
+				}
+				setTimeout(() => {
+					if (!settled) forceKill();
+				}, gracefulShutdownMs).unref?.();
+				return;
+			}
+			forceKill();
 		}
 		function onAbort() {
 			terminate("Aborted");
@@ -227,7 +251,8 @@ export function refreshGitIndex(cwd: string): Promise<void> {
 	refreshingIndexes.add(cwd);
 	return runProcess("git", ["update-index", "-q", "--refresh"], {
 		cwd,
-		timeoutMs: GIT_TIMEOUT_MS,
+		timeoutMs: GIT_INDEX_REFRESH_TIMEOUT_MS,
+		gracefulShutdownMs: 5_000,
 	})
 		.then(
 			() => undefined,
