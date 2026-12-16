@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.7.7
+
+### Patch Changes
+
+- [#487](https://github.com/HerbertGao/pi-extensions/pull/487) [`64e502d`](https://github.com/HerbertGao/pi-extensions/commit/64e502d64cf94323c2e3411573d96585a8addf1b) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Vendor Impeccable skill release 4.13.16 with updated new-work playbooks and engine 0.1.51, keeping the local live-browser fixes.
+
 ## 0.7.6
 
 ### Patch Changes

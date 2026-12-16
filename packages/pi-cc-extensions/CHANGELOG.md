@@ -1,5 +1,11 @@
 # @herbertgao/pi-cc-extensions
 
+## 1.0.27-local.1
+
+### Patch Changes
+
+- [#487](https://github.com/HerbertGao/pi-extensions/pull/487) [`64e502d`](https://github.com/HerbertGao/pi-extensions/commit/64e502d64cf94323c2e3411573d96585a8addf1b) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Replay onto upstream pi-cc-extensions 1.0.27: footer Git polling backs off after slow queries, skips content diff on clean working trees, and terminates stuck scan processes, while keeping local mouse policy and write-diff cooperation.
+
 ## 1.0.26-local.1
 
 ### Patch Changes
