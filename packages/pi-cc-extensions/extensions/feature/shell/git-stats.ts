@@ -225,12 +225,17 @@ const refreshingIndexes = new Set<string>();
 export function refreshGitIndex(cwd: string): Promise<void> {
 	if (refreshingIndexes.has(cwd)) return Promise.resolve();
 	refreshingIndexes.add(cwd);
-	return new Promise((resolve) => {
-		execFile("git", ["update-index", "-q", "--refresh"], { cwd, windowsHide: true }, () => {
+	return runProcess("git", ["update-index", "-q", "--refresh"], {
+		cwd,
+		timeoutMs: GIT_TIMEOUT_MS,
+	})
+		.then(
+			() => undefined,
+			() => undefined,
+		)
+		.finally(() => {
 			refreshingIndexes.delete(cwd);
-			resolve();
 		});
-	});
 }
 
 /** Coalesce overlapping refreshes and reject stale results after a mode/branch change. */

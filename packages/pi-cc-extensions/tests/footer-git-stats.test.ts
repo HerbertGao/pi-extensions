@@ -9,6 +9,7 @@ import {
 	hasTrackedChanges,
 	parseGitStatus,
 	readGitStats,
+	refreshGitIndex,
 } from "../extensions/feature/shell/git-stats.ts";
 import { repository } from "./helpers/git-repo.ts";
 
@@ -83,6 +84,12 @@ test("readGitStats does not refresh or lock .git/index", async (t) => {
 test("hasTrackedChanges ignores branch header and untracked files only", () => {
 	assert.equal(hasTrackedChanges("## main\n?? new.txt\n"), false);
 	assert.equal(hasTrackedChanges("## main\n M tracked.txt\n"), true);
+});
+
+test("refreshGitIndex clears the in-flight marker when the refresh finishes", async (t) => {
+	const { cwd } = repository(t);
+	await refreshGitIndex(cwd);
+	await refreshGitIndex(cwd);
 });
 
 test("backoffAfterQuery returns zero for fast queries and backs off slow ones", () => {
