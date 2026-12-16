@@ -15,18 +15,34 @@ const BACKOFF_MAX_MS = 5 * 60_000;
 const BACKOFF_FACTOR = 30;
 const BRANCH_BASE_REFS = ["refs/remotes/origin/HEAD", "refs/heads/main", "refs/heads/master"];
 
+function runTaskkill(pid: number, force: boolean): Promise<void> {
+	return new Promise((resolve) => {
+		const args = force ? ["/PID", String(pid), "/T", "/F"] : ["/PID", String(pid), "/T"];
+		execFile("taskkill", args, { windowsHide: true, timeout: 5000 }, () => resolve());
+	});
+}
+
+async function signalProcessTreeGracefully(child: ChildProcess): Promise<void> {
+	const pid = child.pid;
+	if (pid === undefined) return;
+	if (process.platform === "win32") {
+		await runTaskkill(pid, false);
+		return;
+	}
+	try {
+		process.kill(-pid, "SIGTERM");
+	} catch {
+		try {
+			child.kill("SIGTERM");
+		} catch {}
+	}
+}
+
 async function killProcessTree(child: ChildProcess): Promise<void> {
 	const pid = child.pid;
 	if (pid === undefined) return;
 	if (process.platform === "win32") {
-		await new Promise<void>((resolve) => {
-			execFile(
-				"taskkill",
-				["/PID", String(pid), "/T", "/F"],
-				{ windowsHide: true, timeout: 5000 },
-				() => resolve(),
-			);
-		});
+		await runTaskkill(pid, true);
 		return;
 	}
 	try {
@@ -89,13 +105,10 @@ export function runProcess(
 			const fail = () => settle(() => reject(new Error(message)));
 			const forceKill = () => void killProcessTree(child).then(fail, fail);
 			if (gracefulShutdownMs !== undefined && child.pid !== undefined) {
-				try {
-					process.kill(-child.pid, "SIGTERM");
-				} catch {
-					try {
-						child.kill("SIGTERM");
-					} catch {}
-				}
+				void signalProcessTreeGracefully(child).then(
+					() => {},
+					() => {},
+				);
 				setTimeout(() => {
 					if (!settled) forceKill();
 				}, gracefulShutdownMs).unref?.();
