@@ -49,7 +49,7 @@ These packages retain their original names and upstream maintainers. The aggrega
 | [`@tifan/pi-rename`](https://github.com/tifandotme/pi-extensions)               | `0.6.0`        | Generate session names and rename Herdr.         |
 | [`@tintinweb/pi-tasks`](https://github.com/tintinweb/pi-tasks)                  | `0.9.1`        | Task lists and subagent task execution.          |
 | [`pi-next-cue`](https://www.npmjs.com/package/pi-next-cue)                      | `1.0.8`        | Predict the next prompt; Tab fills, Enter sends. |
-| [`pi-web-access`](https://github.com/nicobailon/pi-web-access)                  | `0.48.0`       | Web search and content access.                   |
+| [`pi-web-access`](https://github.com/nicobailon/pi-web-access)                  | `0.49.0`       | Web search and content access.                   |
 
 ## Companion tools
 

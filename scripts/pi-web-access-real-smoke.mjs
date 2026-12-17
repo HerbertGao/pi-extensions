@@ -361,6 +361,19 @@ async function startMockServer() {
         } else if (prompt.startsWith("RUN_GITHUB_CLONE_SMOKE") && step === 0) {
           name = "fetch_content"
           args = { url: githubTraversalUrl, forceClone: true }
+        } else if (prompt.startsWith("RUN_LOCAL_PDF_SMOKE") && step === 0) {
+          name = "fetch_content"
+          args = { url: process.env.PI_WEB_ACCESS_LOCAL_PDF }
+        } else if (
+          prompt.startsWith("RUN_REMOVED_PROVIDER_SMOKE") &&
+          step === 0
+        ) {
+          name = "web_search"
+          args = {
+            query: "removed provider smoke",
+            provider: "serper",
+            workflow: "none",
+          }
         } else if (
           prompt.startsWith("RESTORE_WEB_SMOKE") &&
           toolResults === 0
@@ -758,6 +771,53 @@ symlinkSync(process.env.PI_WEB_ACCESS_SENTINEL, new URL("sentinel-link", \`file:
       !dataUriCache.includes(dataUriSecret) &&
         !dataUriCache.includes(dataUriEncoded),
       "fetch_content cache retained the inline data URI payload",
+    )
+
+    const localPdfPath = join(
+      workDir,
+      `local-${randomBytes(4).toString("hex")}.pdf`,
+    )
+    await writeFile(localPdfPath, createPdf())
+    const previousLocalPdf = process.env.PI_WEB_ACCESS_LOCAL_PDF
+    process.env.PI_WEB_ACCESS_LOCAL_PDF = localPdfPath
+    let localPdfRun
+    try {
+      localPdfRun = await runPi(
+        [...baseArgs, "--no-session", "RUN_LOCAL_PDF_SMOKE"],
+        { cwd: workDir, env },
+      )
+    } finally {
+      if (previousLocalPdf === undefined) {
+        delete process.env.PI_WEB_ACCESS_LOCAL_PDF
+      } else {
+        process.env.PI_WEB_ACCESS_LOCAL_PDF = previousLocalPdf
+      }
+    }
+    const localPdfEnd = parseEvents(localPdfRun.stdout).find(
+      (event) =>
+        event.type === "tool_execution_end" &&
+        event.toolName === "fetch_content",
+    )
+    assert.equal(localPdfEnd?.isError, false)
+    assert.match(resultText(localPdfEnd), new RegExp(pdfPageMarkers[0]))
+    await rm(localPdfPath, { force: true })
+
+    const removedProviderRun = await runPi(
+      [...baseArgs, "--no-session", "RUN_REMOVED_PROVIDER_SMOKE"],
+      { cwd: workDir, env },
+    )
+    const removedProviderEnd = parseEvents(removedProviderRun.stdout).find(
+      (event) =>
+        event.type === "tool_execution_end" && event.toolName === "web_search",
+    )
+    assert.equal(removedProviderEnd?.isError, true)
+    assert.match(
+      resultText(removedProviderEnd),
+      /serper was removed as a built-in provider/,
+    )
+    assert.match(
+      resultText(removedProviderEnd),
+      /docs\/custom-providers\.md#serper/,
     )
 
     const githubRun = await runPi(
