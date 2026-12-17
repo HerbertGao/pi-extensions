@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.17
+
+### Minor Changes
+
+- [#490](https://github.com/HerbertGao/pi-extensions/pull/490) [`5834f72`](https://github.com/HerbertGao/pi-extensions/commit/5834f72390737d23ed2eefd2c0c6265bc0175db6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin pi-web-access 0.49.0: custom search and fetch providers, local PDF reads, retrieval-only mode, and removal of fourteen built-in search resellers (restore via custom-provider recipes). Aggregate smoke covers local PDF fetch and removed-provider errors.
+
 ## 2026.12.16
 
 ### Patch Changes
