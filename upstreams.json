@@ -28,7 +28,7 @@
     {
       "name": "NVlabs SoL-Pi",
       "repository": "https://github.com/NVlabs/SoL-Pi",
-      "reviewedCommit": "097fad0105181dd93003eb4948a0d649a550bfe2",
+      "reviewedCommit": "24a25a6ee195599da596f0adae42dfdfc7be56cc",
       "watch": "commits"
     }
   ],
