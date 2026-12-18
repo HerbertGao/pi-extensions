@@ -423,7 +423,7 @@ test("parseGitStats sums numstat add/delete columns", () => {
 
 test("caps the session name shown in the footer", () => {
 	const longName =
-		"srm in 采购平台-需求申请功能改造前瞻：点击菜单的需求申请后，弹框选择需求申请、PO订单申请、非常规定标申请";
+		"demo in 一段很长的中文会话名称用来验证底栏截断：内容包含中文与标点（括号）、以及足够多的字数确保超过上限并出现省略号，后面还有更多文字";
 	const shown = formatFooterSessionName(longName);
 	const plain = shown.replace(/\x1b\[[0-9;]*m/g, "");
 	assert.ok(plain.endsWith("…"), plain);
