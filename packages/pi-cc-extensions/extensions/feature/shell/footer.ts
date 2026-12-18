@@ -178,6 +178,18 @@ export const FOOTER_NERD_ICON_TOKENS = "\u{f04a0}";
 // 不留空：只剩数字时看不出是 token 总数。
 export const FOOTER_PLAIN_ICON_TOKENS = "Σ";
 
+// 会话名在底栏只占这么多显示列，免得把同一行的 git chip 挤掉。
+export const FOOTER_SESSION_NAME_MAX_WIDTH = 32;
+
+/**
+ * Session names may come from a whole prompt; cap what the footer shows.
+ * `truncateToWidth` wraps the ellipsis in SGR resets, which would break the caller's color,
+ * so drop them here and let the footer color the whole name.
+ */
+export function formatFooterSessionName(name: string): string {
+	return truncateToWidth(name, FOOTER_SESSION_NAME_MAX_WIDTH, "…").replace(/\x1b\[0m/g, "");
+}
+
 export function footerGlyphs(nerdIcons: boolean): {
 	git: string;
 	cache: string;
@@ -646,7 +658,9 @@ const createCustomFooterFactory =
 			let place = theme.fg("accent", cwdLabel);
 			const sessionName = ctx.sessionManager.getSessionName();
 			if (sessionName) {
-				place += theme.fg("muted", " in ") + theme.fg("success", sessionName);
+				// 会话名可能来自整段 prompt；不设上限会把同一行的 git 等 chip 挤出画面。
+				place +=
+					theme.fg("muted", " in ") + theme.fg("success", formatFooterSessionName(sessionName));
 			}
 			const branch = footerData.getGitBranch();
 			let gitChip = "";

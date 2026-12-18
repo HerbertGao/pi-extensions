@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { visibleWidth } from "@earendil-works/pi-tui";
 import {
 	config,
 	formatConfigStatus,
@@ -12,6 +13,8 @@ import {
 	FOOTER_NERD_ICON_MCP,
 	FOOTER_NERD_ICON_TOKENS,
 	applyCustomFooter,
+	FOOTER_SESSION_NAME_MAX_WIDTH,
+	formatFooterSessionName,
 	clearCustomFooter,
 	colorGitStatus,
 	footerGlyphs,
@@ -416,4 +419,14 @@ test("parseGitStats sums numstat add/delete columns", () => {
 		add: 75,
 		del: 9,
 	});
+});
+
+test("caps the session name shown in the footer", () => {
+	const longName =
+		"demo in 一段很长的中文会话名称用来验证底栏截断：内容包含中文与标点（括号）、以及足够多的字数确保超过上限并出现省略号，后面还有更多文字";
+	const shown = formatFooterSessionName(longName);
+	assert.ok(!shown.includes("\x1b"), "no SGR resets, so the footer color covers the ellipsis");
+	assert.ok(shown.endsWith("…"), shown);
+	assert.ok(visibleWidth(shown) <= FOOTER_SESSION_NAME_MAX_WIDTH, String(visibleWidth(shown)));
+	assert.equal(formatFooterSessionName("srm"), "srm");
 });
