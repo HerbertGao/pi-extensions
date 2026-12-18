@@ -425,8 +425,8 @@ test("caps the session name shown in the footer", () => {
 	const longName =
 		"demo in 一段很长的中文会话名称用来验证底栏截断：内容包含中文与标点（括号）、以及足够多的字数确保超过上限并出现省略号，后面还有更多文字";
 	const shown = formatFooterSessionName(longName);
-	const plain = shown.replace(/\x1b\[[0-9;]*m/g, "");
-	assert.ok(plain.endsWith("…"), plain);
+	assert.ok(!shown.includes("\x1b"), "no SGR resets, so the footer color covers the ellipsis");
+	assert.ok(shown.endsWith("…"), shown);
 	assert.ok(visibleWidth(shown) <= FOOTER_SESSION_NAME_MAX_WIDTH, String(visibleWidth(shown)));
 	assert.equal(formatFooterSessionName("srm"), "srm");
 });

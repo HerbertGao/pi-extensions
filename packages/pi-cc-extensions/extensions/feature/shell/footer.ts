@@ -181,9 +181,13 @@ export const FOOTER_PLAIN_ICON_TOKENS = "Σ";
 // 会话名在底栏只占这么多显示列，免得把同一行的 git chip 挤掉。
 export const FOOTER_SESSION_NAME_MAX_WIDTH = 32;
 
-/** Session names may come from a whole prompt; cap what the footer shows. */
+/**
+ * Session names may come from a whole prompt; cap what the footer shows.
+ * `truncateToWidth` wraps the ellipsis in SGR resets, which would break the caller's color,
+ * so drop them here and let the footer color the whole name.
+ */
 export function formatFooterSessionName(name: string): string {
-	return truncateToWidth(name, FOOTER_SESSION_NAME_MAX_WIDTH, "…");
+	return truncateToWidth(name, FOOTER_SESSION_NAME_MAX_WIDTH, "…").replace(/\x1b\[0m/g, "");
 }
 
 export function footerGlyphs(nerdIcons: boolean): {
