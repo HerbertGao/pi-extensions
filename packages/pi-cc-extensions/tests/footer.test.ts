@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { visibleWidth } from "@earendil-works/pi-tui";
 import {
 	config,
 	formatConfigStatus,
@@ -12,6 +13,8 @@ import {
 	FOOTER_NERD_ICON_MCP,
 	FOOTER_NERD_ICON_TOKENS,
 	applyCustomFooter,
+	FOOTER_SESSION_NAME_MAX_WIDTH,
+	formatFooterSessionName,
 	clearCustomFooter,
 	colorGitStatus,
 	footerGlyphs,
@@ -416,4 +419,14 @@ test("parseGitStats sums numstat add/delete columns", () => {
 		add: 75,
 		del: 9,
 	});
+});
+
+test("caps the session name shown in the footer", () => {
+	const longName =
+		"srm in 采购平台-需求申请功能改造前瞻：点击菜单的需求申请后，弹框选择需求申请、PO订单申请、非常规定标申请";
+	const shown = formatFooterSessionName(longName);
+	const plain = shown.replace(/\x1b\[[0-9;]*m/g, "");
+	assert.ok(plain.endsWith("…"), plain);
+	assert.ok(visibleWidth(shown) <= FOOTER_SESSION_NAME_MAX_WIDTH, String(visibleWidth(shown)));
+	assert.equal(formatFooterSessionName("srm"), "srm");
 });
