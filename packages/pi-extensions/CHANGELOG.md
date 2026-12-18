@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.18
+
+### Patch Changes
+
+- [#493](https://github.com/HerbertGao/pi-extensions/pull/493) [`d556894`](https://github.com/HerbertGao/pi-extensions/commit/d556894d8b739c9998f045580163314470917543) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@narumitw/pi-caffeinate` to 0.49.24 and promote `@narumitw/pi-tui-kit` to `^0.79.0`.
+
 ## 2026.12.17
 
 ### Minor Changes
