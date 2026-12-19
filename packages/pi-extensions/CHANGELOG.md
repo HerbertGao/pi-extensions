@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.19
+
+### Patch Changes
+
+- [#497](https://github.com/HerbertGao/pi-extensions/pull/497) [`68f97c9`](https://github.com/HerbertGao/pi-extensions/commit/68f97c9e68ffca3e0adba871c7a0c28d0e3e612a) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin optional Graphify PyPI `graphifyy` to 0.9.131 outside the npm aggregate.
+
 ## 2026.12.18
 
 ### Patch Changes
