@@ -2,6 +2,6 @@
 # Package: graphifyy (the CLI command is graphify)
 # This file is monitored by scripts/check-upstreams.mjs.
 # PyPI: https://pypi.org/project/graphifyy/
-# Checked: 2026-12-14 (stable 0.9.130)
+# Checked: 2026-12-19 (stable 0.9.131)
 
-graphifyy==0.9.130
+graphifyy==0.9.131
