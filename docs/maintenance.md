@@ -280,6 +280,12 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
 
+### 2026-12-21 issue #499 review
+
+Release updates. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.27`, `pi-impeccable` `4.13.16`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi review cursor stays `d3a1fab9d18d`; no commits after that cursor. No new optional product is imported. Unpublished commits after these npm releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- graphifyy: **version pin** `0.9.132` in `pins/graphifyy` (sdist sha256 `1304573a47b6e46387098bb136cb23436d7a437beb57c09d9862b97e046dd45f`, wheel sha256 `118465ee4112d4565f29d615279d7f500b53bf1b0a8f3fcea2d8dd9680bf6a18`). PyPI latest is that release and it is not yanked. License expression stays Apache-2.0. Requires Python `>=3.11.5,<3.15`. The package stays out of the npm aggregate. AST cache schema advances to 70 for Go, Kotlin, PHP, Python, and Markdown extractor output that changed between `0.9.131` and `0.9.132`; warm caches re-extract those inputs on the first build after upgrading, while TypeScript/JavaScript, Rust, incremental, query, and analyze changes in the same release need no rebuild. Installing and running the CLI stays outside `bun run check`.
+
 ### 2026-12-19 issue #496 review
 
 Release updates. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.27`, `pi-impeccable` `4.13.16`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi review cursor advances through `d3a1fab9d18d`. Between `9139adec0d69` and that commit, upstream v1 `src/sol-pi/` and `tests/` are unchanged; the landed work is README wording and Voxt Fast example install/model-selection docs, which stay outside this monorepo. No new optional product is imported. Unpublished commits after these npm releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
