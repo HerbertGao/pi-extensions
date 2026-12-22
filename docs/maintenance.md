@@ -260,7 +260,7 @@ The aggregate package also pins the following npm packages under their original 
 | ------------------------------------ | --------- | -------------------------- |
 | `@dietrichgebert/ponytail`           | `5.4.0`   | `DietrichGebert/ponytail`  |
 | `@juicesharp/rpiv-ask-user-question` | `2.16.0`  | `juicesharp/rpiv-mono`     |
-| `@narumitw/pi-caffeinate`            | `0.49.24` | `narumiruna/pi-extensions` |
+| `@narumitw/pi-caffeinate`            | `0.49.25` | `narumiruna/pi-extensions` |
 | `@tifan/pi-copy-response`            | `0.2.7`   | `tifandotme/pi-extensions` |
 | `@tifan/pi-handoff`                  | `2.2.2`   | `tifandotme/pi-extensions` |
 | `@tifan/pi-mermaid-open`             | `0.2.2`   | `tifandotme/pi-extensions` |
@@ -279,6 +279,13 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 `pi-lens`, `pi-provider-qoder`, `@narumitw/pi-btw`, `@pi-plugins/fast-mode`, `pi-typesafe`, `@estebanforge/pi-antigravity-bridge`, and `pi-commandcode-provider` are no longer bundled. Install them with `pi install npm:<package>` when needed. Dropping the earlier five removes promoted `@ast-grep/cli`, `@ast-grep/napi`, `pidusage`, `vscode-jsonrpc`, optional `web-tree-sitter`, and `@typesafe-ai/sdk` from the aggregate manifest. Dropping the Antigravity bridge also removes promoted `@estebanforge/pi-ask-shared` and `@estebanforge/pi-tui-dialogs`. `pi-web-access` stays bundled; `scripts/aggregate-bundle.mjs` strips its npm-shipped marketing assets (`pi-web-fetch-demo.mp4`, `banner.png`) during `prepack` so the packed tarball keeps search and fetch without those files.
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
+
+### 2026-12-22 issue #502 review
+
+Release updates. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.27`, `pi-impeccable` `4.13.16`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi review cursor stays `d3a1fab9d18d`; no commits after that cursor. No new optional product is imported. Unpublished commits after these npm releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- `@narumitw/pi-caffeinate`: **version pin** `0.49.25` (integrity `sha512-/NrdMyaI+8WGTRyPQr+M0OF7HvaJRKszHO3xa3kKQ5VBCLOpOm/151SXP80cM3s0UDshdzxevAr6orz7WnAk9w==`). npm publishes no gitHead. MIT, Pi entry `./dist/index.ts`. Promote `@narumitw/pi-tui-kit@^0.80.0`. The interactive menu drops the dedicated Help action; direct `help` subcommands and Status remain available. `dbus-native` stays `^0.16.3`. Live D-Bus sessions and the macOS `caffeinate` inhibitor stay an external-validation boundary.
+- pi-tui-kit: the promoted range advances to `@narumitw/pi-tui-kit@^0.80.0` for caffeinate. Resolved `0.80.0` (integrity `sha512-Eacye2JsT7KLn3amSVAsvSey/CQuWrJypRD1R7OCouWr1fqeGwP3kGtYda4NoHv9CLVDDNtMu2/woAWyb3ax5Q==`). MIT. These widgets stay unregistered aggregate extensions. Clicking them inside a live Pi editor stays an external-validation boundary.
 
 ### 2026-12-21 issue #499 review
 
