@@ -22,7 +22,7 @@ The package bundles 7 active `@herbertgao/*` child packages—`pi-agency`, `pi-b
 
 - `@dietrichgebert/ponytail@5.4.0`
 - `@juicesharp/rpiv-ask-user-question@2.16.0`
-- `@narumitw/pi-caffeinate@0.49.24`
+- `@narumitw/pi-caffeinate@0.49.25`
 - `@tifan/pi-copy-response@0.2.7`
 - `@tifan/pi-handoff@2.2.2`
 - `@tifan/pi-mermaid-open@0.2.2`
@@ -52,7 +52,7 @@ Impeccable `4.13.6` is vendored as `@herbertgao/pi-impeccable` and loaded with `
 
 `@herbertgao/pi-inline-skill-commands` completes and expands Pi's native `/skill:<name>` commands inside a larger prompt. At token boundaries the dropdown lists only skills and completion keeps the surrounding text. Submission renders the same collapsed skill block a start-of-prompt command produces and keeps your sentence, command included, beneath it. Commands at the start of the prompt stay native, ordinary commands such as `/model` remain start-only, and no `/<name>` aliases are added, so skill entries are not duplicated. It uses `CustomEditor`'s private autocomplete trigger to fire on `/`; see the [package README](../pi-inline-skill-commands/README.md).
 
-`@narumitw/pi-caffeinate@0.49.24` uses the host platform's sleep inhibitor during each Pi agent run. On macOS, `/caffeinate sleep` keeps the system awake while allowing the display to sleep; `/caffeinate display` also keeps the display awake. It releases the inhibitor when the run or session ends. Its D-Bus dependency remains on the normal socket transport under Node; Bun on Linux/macOS can use FFI and an in-process reader thread for Unix file-descriptor transport, and that thread can be unreferenced so the connection need not keep the process alive. It falls back when FFI is unavailable. No daemon or build step is added. The published extension source is unchanged aside from the manifest and changelog. It declares `@narumitw/pi-tui-kit@^0.79.0` and `dbus-native@^0.16.3`.
+`@narumitw/pi-caffeinate@0.49.25` uses the host platform's sleep inhibitor during each Pi agent run. On macOS, `/caffeinate sleep` keeps the system awake while allowing the display to sleep; `/caffeinate display` also keeps the display awake. It releases the inhibitor when the run or session ends. Its D-Bus dependency remains on the normal socket transport under Node; Bun on Linux/macOS can use FFI and an in-process reader thread for Unix file-descriptor transport, and that thread can be unreferenced so the connection need not keep the process alive. It falls back when FFI is unavailable. No daemon or build step is added. Its slash-command menu no longer lists a dedicated Help action; direct `help` subcommands and Status remain available. It declares `@narumitw/pi-tui-kit@^0.80.0` and `dbus-native@^0.16.3`.
 
 `clef` asks Cloudflare Clef-flash an on-demand yes/no, choice, or score and prints the questions and answers in the transcript, plus a one-line notice. It is not a permission gate.
 
