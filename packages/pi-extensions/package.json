@@ -1,6 +1,6 @@
 {
   "name": "@herbertgao/pi-extensions",
-  "version": "2026.12.22",
+  "version": "2026.12.23",
   "description": "Aggregate installer for HerbertGao-maintained Pi extensions.",
   "keywords": [
     "extensions",
@@ -39,7 +39,7 @@
     "@dietrichgebert/ponytail": "5.4.0",
     "@herbertgao/pi-agency": "0.1.5",
     "@herbertgao/pi-bark": "0.2.2",
-    "@herbertgao/pi-cc-extensions": "1.0.27-local.1",
+    "@herbertgao/pi-cc-extensions": "1.0.27-local.2",
     "@herbertgao/pi-impeccable": "0.8.0",
     "@herbertgao/pi-inline-skill-commands": "0.2.0",
     "@herbertgao/pi-subagents": "0.27.0-local.2",
