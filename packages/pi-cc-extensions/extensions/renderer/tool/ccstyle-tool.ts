@@ -317,7 +317,9 @@ function renderAgentResult(
 			[result, options, theme, context],
 			text,
 		);
-		if (!running || typeof running.render !== "function") return running;
+		// 只在 partial 推流时去掉正文转轮：非 partial 却带 running 状态（如结果重建）时
+		// 标题或组前缀可能已落定成 ✓，正文转轮要原样保留。
+		if (!isPartial || !running || typeof running.render !== "function") return running;
 		return {
 			render(width: number) {
 				const rows: string[] = running.render(width);

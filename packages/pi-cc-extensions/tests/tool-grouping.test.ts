@@ -1005,6 +1005,29 @@ test("运行中的工具与 Agent 在展开分组里只保留一个转轮", () =
 		for (const line of agentOnly.filter((line: string) => /^\s*[├└] /.test(line))) {
 			assert.equal((line.match(/[\u2800-\u28FF]/g) ?? []).length, 1, `首行只能有一个转轮: ${line}`);
 		}
+
+		// 非 partial 却带 running 状态时保留正文转轮（标题/组状态可能已落定）。
+		const nonPartial = makeRunning(
+			"Agent",
+			"spin-agent-nonpartial",
+			{ subagent_type: "general-purpose", description: "rebuilt" },
+			agentDef,
+		);
+		nonPartial.updateResult(
+			{
+				content: [{ type: "text", text: "out" }],
+				isError: false,
+				details: { status: "running" },
+			},
+			false,
+		);
+		const painted = nonPartial
+			.render(100)
+			.map((line: string) => line.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, ""));
+		assert.ok(
+			painted.some((line: string) => /⠏ model-x/.test(line)),
+			`非 partial 的 running 状态要保留正文转轮: ${painted.join("\n")}`,
+		);
 	} finally {
 		clearAllAnimations();
 		hooks.shutdown();
