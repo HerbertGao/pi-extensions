@@ -280,6 +280,12 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
 
+### 2026-12-24 issue #508 review
+
+Release updates. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.27`, `pi-impeccable` `4.13.20`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi review cursor stays `d3a1fab9d18d`; no commits after that cursor. No new optional product is imported. Unpublished commits after these npm releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- graphifyy: **version pin** `0.9.133` in `pins/graphifyy` (sdist sha256 `b6d7c3091bcf2a591ab8e66f58972a17c538db0171af3a62124ab1cd5fbe9fdd`, wheel sha256 `ad28346253898d79d75c36bd7a9ec8090482e5a01dc3683bcc3076f43a20b662`). PyPI latest is that release and it is not yanked. License expression stays Apache-2.0. Requires Python `>=3.11.5,<3.15`. The package stays out of the npm aggregate. AST cache schema advances to 71 for Rust, Kotlin, Java, C#, Objective-C, Pascal, and Python extractor output that changed between `0.9.132` and `0.9.133`; warm caches re-extract those inputs on the first build after upgrading, while TypeScript/JavaScript, PHP, and watch/incremental fixes in the same release need no rebuild. Installing and running the CLI stays outside `bun run check`.
+
 ### 2026-12-23 issue #505 review
 
 Release updates. Imported package baselines advance for `pi-impeccable` `4.13.20`. `pi-cc-extensions` stays `1.0.27`, `pi-subagents` stays `0.27.0`, and `sol-pi` stays `0.1.0`. SoL-Pi review cursor stays `d3a1fab9d18d`; no commits after that cursor. No new optional product is imported. Unpublished commits after these npm releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
