@@ -242,3 +242,15 @@ export function agentBadge(type: string, theme: BadgeTheme): string | undefined 
 	if (!info?.color || !resolveAgentColor(info.color)) return undefined;
 	return renderAgentBadge(info.displayName || type, info.color, theme);
 }
+
+/**
+ * 无背景徽章时的 pi-subagents 同款文本标签（与 renderAgentName 同一优先级）：
+ * general-purpose 用运行 name 或注册的 displayName（默认 "Agent"），其余类型用注册的 displayName（缺省回退类型名）。
+ */
+export function agentPlainLabel(type: string, runName?: string): string {
+	const info = badgeCache.get(type.toLowerCase());
+	if (type.toLowerCase() === "general-purpose") {
+		return runName || info?.displayName || "Agent";
+	}
+	return info?.displayName || type;
+}

@@ -183,8 +183,14 @@ test("silence, error replies, and invalid colors degrade to plain rows", async (
 	assert.doesNotThrow(() => initAgentBadges(undefined));
 });
 
-test("agent rows badge when the type has a color, stay plain otherwise", () => {
-	const holder = { agents: [{ name: "Reality Checker", color: "red" }] };
+test("agent rows badge when the type has a color, use plain label otherwise", () => {
+	const holder = {
+		agents: [
+			{ name: "Reality Checker", color: "red" },
+			{ name: "general-purpose", displayName: "Agent" },
+			{ name: "Explore", displayName: "Explorer" },
+		],
+	};
 	const bus = badgeBus(holder);
 	const unsub = initAgentBadges(bus);
 	try {
@@ -195,7 +201,16 @@ test("agent rows badge when the type has a color, stay plain otherwise", () => {
 			theme.fg,
 			theme,
 		);
-		assert.equal(plain, "<toolTitle>Subagent general-purpose</toolTitle><muted> · d</muted>");
+		assert.equal(plain, "<toolTitle>Agent</toolTitle><muted> · d</muted>");
+
+		// 未配色类型用注册的 displayName，不画背景徽章。
+		const uncolored = renderToolSummary(
+			toolCallSummary("Agent", { subagent_type: "Explore", description: "find" }, {}),
+			80,
+			theme.fg,
+			theme,
+		);
+		assert.equal(uncolored, "<toolTitle>Explorer</toolTitle><muted> · find</muted>");
 
 		const badged = renderToolSummary(
 			toolCallSummary(
@@ -262,7 +277,8 @@ test("badges key on the spawn type, never on a run's own name", () => {
 			theme.fg,
 			theme,
 		);
-		assert.equal(impersonating, "<toolTitle>Subagent Code Reviewer</toolTitle><muted> · d</muted>");
+		assert.equal(impersonating, "<toolTitle>Code Reviewer</toolTitle><muted> · d</muted>");
+		assert.ok(!impersonating.includes("48;2"), "运行名不能捡到注册类型的徽章底色");
 	} finally {
 		unsub();
 	}

@@ -307,9 +307,30 @@ function renderAgentResult(
 	const isPartial = Boolean(options?.isPartial);
 	const status = String(details.status);
 
-	// running：pi-subagents 的 spinner/activity 组件才能实时动，原样转交。
+	// running：pi-subagents 的 activity/stats 组件才能实时动；标题行已带转轮，
+	// 把状态首行的转轮换成等宽空格（保留 ANSI），避免标题和正文各转一个 spinner，
+	// 同时保持 stats 文本与下一行 `  ⎿` 的两列对齐。
 	if (isPartial || status === "running") {
-		return renderDefault(originalTool, "renderResult", [result, options, theme, context], text);
+		const running = renderDefault(
+			originalTool,
+			"renderResult",
+			[result, options, theme, context],
+			text,
+		);
+		// 只在 partial 推流时去掉正文转轮：非 partial 却带 running 状态（如结果重建）时
+		// 标题或组前缀可能已落定成 ✓，正文转轮要原样保留。
+		if (!isPartial || !running || typeof running.render !== "function") return running;
+		return {
+			render(width: number) {
+				const rows: string[] = running.render(width);
+				if (!rows.length) return rows;
+				const first = rows[0].replace(/^((?:\x1b\[[0-?]*[ -/]*[@-~])*)[\u2800-\u28FF]/, "$1 ");
+				return [first, ...rows.slice(1)];
+			},
+			invalidate() {
+				running.invalidate?.();
+			},
+		};
 	}
 
 	const stats = measuredStats(details).join(" · ");
