@@ -11,15 +11,21 @@ import {
 	Container,
 	resetCapabilitiesCache,
 	Spacer,
+	Text,
 	setCapabilities,
 	setCellDimensions,
 	visibleWidth,
 } from "@earendil-works/pi-tui";
+import { config } from "../extensions/config/config.ts";
+import { installDefaultMode } from "../extensions/renderer/default-mode.ts";
+import { clearAgentBadges } from "../extensions/renderer/tool/agent-badge.ts";
+import { WriteExecutionMetadataStore } from "../extensions/renderer/tool/diff/index.ts";
 import {
 	installToolGrouping,
 	paddedBackgroundRow,
 	ToolGroupComponent,
 } from "../extensions/renderer/tool/grouping.ts";
+import { clearAllAnimations } from "../extensions/renderer/tool/tool-state.ts";
 import { solidPngBase64 } from "./helpers/png.ts";
 import {
 	collapseHintText,
@@ -902,6 +908,108 @@ test("多工具展开：子卡首行只剩图标时不额外占一行（issue: �
 		assert.equal(rendered[1]!.trimEnd(), " ├ ✓ Bash head -c 400 junit.xml", rendered.join(" | "));
 	} finally {
 		hooks.shutdown();
+	}
+});
+
+test("运行中的工具与 Agent 在展开分组里只保留一个转轮", () => {
+	const previousMode = config.mode;
+	config.mode = "on";
+	clearAgentBadges();
+	const modeHooks = installDefaultMode(new WriteExecutionMetadataStore());
+	const hooks = installToolGrouping(() => true);
+	try {
+		const theme = { fg: (_color: string, text: string) => text, bold: (text: string) => text };
+		const toolUi = { theme, requestRender() {}, setStatus() {} } as any;
+		const agentDef = {
+			name: "Agent",
+			label: "Subagent",
+			renderResult: () => {
+				const c = new Container();
+				c.addChild(new Text(`${theme.fg("accent", "⠏")} model-x · 3 tool uses`, 0, 0));
+				c.addChild(new Text("  ⎿  thinking…", 0, 0));
+				return c;
+			},
+		};
+		const makeRunning = (name: string, id: string, args: Record<string, unknown>, def?: any) => {
+			const t = new ToolExecutionComponent(name, id, args, {}, def, toolUi, process.cwd()) as any;
+			t.markExecutionStarted();
+			t.updateResult(
+				{
+					content: [{ type: "text", text: "out" }],
+					isError: false,
+					...(name === "Agent" ? { details: { status: "running" } } : {}),
+				},
+				true,
+			);
+			return t;
+		};
+		const renderExpanded = (tools: any[]) => {
+			const parent = new Container() as any;
+			for (const t of tools) parent.addChild(t);
+			parent.render(100);
+			const group = parent.children.find((c: any) => c instanceof ToolGroupComponent);
+			group.setExpanded(true);
+			return group
+				.render(100)
+				.map((line: string) => line.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "").trimEnd())
+				.filter((line: string) => line.trim());
+		};
+
+		const multi = renderExpanded([
+			makeRunning("grep", "spin-grep", { pattern: "foo" }),
+			makeRunning(
+				"Agent",
+				"spin-agent-1",
+				{ subagent_type: "general-purpose", description: "CR review" },
+				agentDef,
+			),
+			makeRunning(
+				"Agent",
+				"spin-agent-2",
+				{ subagent_type: "general-purpose", description: "RC review" },
+				agentDef,
+			),
+		]);
+		const branchLines = multi.filter((line: string) => /^\s*[├└] /.test(line));
+		assert.equal(branchLines.length, 3, multi.join("\n"));
+		for (const line of branchLines) {
+			assert.equal((line.match(/[\u2800-\u28FF]/g) ?? []).length, 1, `首行只能有一个转轮: ${line}`);
+		}
+		const statsLines = multi.filter((line: string) => line.includes("model-x"));
+		assert.equal(statsLines.length, 2);
+		for (const line of statsLines) {
+			assert.doesNotMatch(line, /[\u2800-\u28FF]/, `统计行不再带第二个转轮: ${line}`);
+		}
+		const activity = multi.find((line: string) => line.includes("⎿"))!;
+		assert.equal(
+			activity.indexOf("⎿"),
+			statsLines[0]!.indexOf("model-x"),
+			"activity 与 stats 文本左对齐",
+		);
+
+		const agentOnly = renderExpanded([
+			makeRunning(
+				"Agent",
+				"spin-agent-3",
+				{ subagent_type: "general-purpose", description: "one" },
+				agentDef,
+			),
+			makeRunning(
+				"Agent",
+				"spin-agent-4",
+				{ subagent_type: "general-purpose", description: "two" },
+				agentDef,
+			),
+		]);
+		assert.match(agentOnly[0]!, /Subagent: 2 running/);
+		for (const line of agentOnly.filter((line: string) => /^\s*[├└] /.test(line))) {
+			assert.equal((line.match(/[\u2800-\u28FF]/g) ?? []).length, 1, `首行只能有一个转轮: ${line}`);
+		}
+	} finally {
+		clearAllAnimations();
+		hooks.shutdown();
+		modeHooks.shutdown();
+		config.mode = previousMode;
 	}
 });
 

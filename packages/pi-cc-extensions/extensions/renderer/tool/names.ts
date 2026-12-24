@@ -4,7 +4,7 @@ import { visibleWidth } from "@earendil-works/pi-tui";
 import { keyText } from "../../utils/keybindings.ts";
 import { config } from "../../config/config.ts";
 import { oneLine } from "../../utils/format.ts";
-import { agentBadge, type BadgeTheme } from "./agent-badge.ts";
+import { agentBadge, agentPlainLabel, type BadgeTheme } from "./agent-badge.ts";
 import { headTruncateToWidth } from "./result.ts";
 
 /** toolLabelClip=0 时不设字符上限，交给渲染时的实际宽度截断。 */
@@ -67,6 +67,8 @@ export type ToolCallSummary = {
 	detail: string;
 	/** Agent 行的派发类型：渲染层据它在类型有配置色时画徽章，替换标题里的类型名。 */
 	agentType?: string;
+	/** Agent 运行的 name（无背景徽章时供 general-purpose 标签优先使用）。 */
+	agentRunName?: string;
 	/** 路径摘要保留结构，供最终渲染按实际宽度优先保留文件名。 */
 	path?: { prefix: string; value: string };
 	/** 标题之外的原始载荷（入参 JSON、脚本代码、命令、路径、查询…），已压成单行，渲染时用 muted 接在标题后。 */
@@ -272,13 +274,14 @@ export function toolCallSummary(
 		return { main: title, detail: "", payload: clip(args.agent_id) };
 	}
 	if (name === "agent" || name === "agents") {
-		// general-purpose 是无身份的默认类型，命名运行的 name 优先；其余类型（Code Reviewer 等）
-		// 自身就是身份，类型名优先于 name。`·` 分隔后描述作灰色载荷：单卡与组内行同一写法。
+		// general-purpose 是无身份的默认类型，命名运行的 name 优先、未命名用默认标签 Agent；
+		// 其余类型（Code Reviewer 等）自身就是身份，类型名优先于 name。描述作 `·` 后的灰色载荷。
 		const type = args.subagent_type ?? args.agent_type ?? args.agent;
+		const runName = typeof args.name === "string" && args.name ? args.name : undefined;
 		const displayName =
 			typeof type === "string" && type.toLowerCase() !== "general-purpose"
 				? type
-				: (args.name ?? type);
+				: (runName ?? (typeof type === "string" ? "Agent" : undefined));
 		const description =
 			typeof args.description === "string" ? oneLine(args.description, clipLimit()) : "";
 		if (typeof displayName === "string" && displayName) {
@@ -288,6 +291,7 @@ export function toolCallSummary(
 				// 徽章按「派发类型」查表，绝不按运行名：general-purpose 运行即使起名
 				// Code Reviewer，也不能捡到同名注册类型的颜色。
 				agentType: typeof type === "string" ? type : undefined,
+				agentRunName: runName,
 				payload: description ? `\u00b7 ${description}` : undefined,
 			};
 		}
@@ -440,16 +444,23 @@ export function renderToolSummary(
 		if (pathWidth < MIN_PAYLOAD_WIDTH) return fg("toolTitle", prefix);
 		return `${fg("toolTitle", prefix)} ${fg("muted", truncatePathToWidth(summary.path.value, Math.min(pathWidth, clipLimit())))}`;
 	}
-	// Agent 行：类型有配置色时用 pi-subagents 同款徽章替换「Subagent 类型名」标题，
-	// 无色或缓存未命中时保持纯文本（缓存在 subagents:ready / agents-changed 后拉取）。
-	if (summary.agentType && theme) {
-		const badge = agentBadge(summary.agentType, theme);
+	// Agent 行：类型有配置色时用 pi-subagents 同款徽章替换标题；无配置色或缓存未命中时
+	// 用 pi-subagents 同款文本标签（Agent / 运行 name / displayName），不画徽章也不带 Subagent 前缀。
+	if (summary.agentType) {
+		const badge = theme ? agentBadge(summary.agentType, theme) : undefined;
 		if (badge) {
 			const room = width - visibleWidth(badge);
 			return room >= MIN_PAYLOAD_WIDTH && summary.payload
 				? `${badge}${fg("muted", headTruncateToWidth(` ${summary.payload}`, room))}`
 				: badge;
 		}
+		const label = agentPlainLabel(summary.agentType, summary.agentRunName);
+		const styledLabel = fg("toolTitle", label);
+		if (!summary.payload) return styledLabel;
+		const room = width - visibleWidth(styledLabel);
+		return room >= MIN_PAYLOAD_WIDTH
+			? `${styledLabel}${fg("muted", headTruncateToWidth(` ${summary.payload}`, room))}`
+			: styledLabel;
 	}
 	const title = fitToolCallSummary(summary, width);
 	if (!summary.payload) return fg("toolTitle", title);

@@ -706,10 +706,11 @@ test("Agent uses the ccstyle renderer under ccstyle", async () => {
 	) as any;
 	component.updateResult({ content: [{ type: "text", text: "raw" }], isError: false });
 	const output = component.render(100).join("\n");
-	// ccstyle 接管后：标题写 `Subagent explorer`，描述进 payload；原渲染器的文本不出现。
+	// ccstyle 接管后：无徽章时标签写类型名（不带 Subagent 前缀），描述进 payload；原渲染器的文本不出现。
+	const plain = output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
 	assert.doesNotMatch(output, /agent dedicated/);
-	assert.match(output, /Subagent explorer/);
-	assert.match(output, /review changes/);
+	assert.match(plain, /explorer · review changes/);
+	assert.doesNotMatch(plain, /Subagent/);
 	await events.get("session_shutdown")?.({}, ctx);
 });
 
@@ -747,9 +748,9 @@ test("Agent title prefers the run's name over its type under ccstyle", async () 
 	component.updateResult({ content: [{ type: "text", text: "raw" }], isError: false });
 	const output = component.render(100).join("\n");
 	// 命名运行标题写 name，不再退回 general-purpose；与 pi-subagents 徽章的优先级一致。
-	assert.match(output, /Subagent mcp-expert/);
-	assert.doesNotMatch(output, /Subagent general-purpose/);
-	assert.match(output, /MCP expert review/);
+	const plain = output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+	assert.match(plain, /mcp-expert · MCP expert review/);
+	assert.doesNotMatch(plain, /Subagent|general-purpose/);
 	await events.get("session_shutdown")?.({}, ctx);
 });
 
@@ -787,9 +788,9 @@ test("Agent title keeps a real type over the run's name under ccstyle", async ()
 	component.updateResult({ content: [{ type: "text", text: "raw" }], isError: false });
 	const output = component.render(100).join("\n");
 	// 有身份的类型名优先：Code Reviewer 不因 name: cr 变成 cr。
-	assert.match(output, /Subagent Code Reviewer/);
-	assert.doesNotMatch(output, /Subagent cr\b/);
-	assert.match(output, /Code review of session changes/);
+	const plain = output.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+	assert.match(plain, /Code Reviewer · Code review of session changes/);
+	assert.doesNotMatch(plain, /Subagent|\bcr\b/);
 	await events.get("session_shutdown")?.({}, ctx);
 });
 
