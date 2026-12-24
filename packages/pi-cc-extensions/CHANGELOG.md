@@ -1,5 +1,11 @@
 # @herbertgao/pi-cc-extensions
 
+## 1.0.27-local.2
+
+### Patch Changes
+
+- [#511](https://github.com/HerbertGao/pi-extensions/pull/511) [`60037d9`](https://github.com/HerbertGao/pi-extensions/commit/60037d973a9e38e430b44e3c8d74eb2502881dd6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Fix ccstyle expanded group rows stacking spinners (`├ ⠋ ⠋` and an extra `⠏` on Agent's running stats line) by stripping braille/`⚠` icons from child title lines and replacing the leading spinner on pi-subagents' running status line with a space. Uncolored Agent types (`general-purpose`, etc.) now render pi-subagents' plain label (`Agent`, run `name`, or `displayName`) instead of raw `Subagent general-purpose` text, while types with a configured `color` keep their background badge.
+
 ## 1.0.27-local.1
 
 ### Patch Changes

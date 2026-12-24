@@ -1,5 +1,16 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.23
+
+### Patch Changes
+
+- [#511](https://github.com/HerbertGao/pi-extensions/pull/511) [`60037d9`](https://github.com/HerbertGao/pi-extensions/commit/60037d973a9e38e430b44e3c8d74eb2502881dd6) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Fix ccstyle expanded group rows stacking spinners (`├ ⠋ ⠋` and an extra `⠏` on Agent's running stats line) by stripping braille/`⚠` icons from child title lines and replacing the leading spinner on pi-subagents' running status line with a space. Uncolored Agent types (`general-purpose`, etc.) now render pi-subagents' plain label (`Agent`, run `name`, or `displayName`) instead of raw `Subagent general-purpose` text, while types with a configured `color` keep their background badge.
+
+- [#509](https://github.com/HerbertGao/pi-extensions/pull/509) [`3039c9e`](https://github.com/HerbertGao/pi-extensions/commit/3039c9ec74451161aa1f74197011848d0ffef61e) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Pin optional Graphify PyPI `graphifyy` to 0.9.133 outside the npm aggregate.
+
+- Updated dependencies [[`60037d9`](https://github.com/HerbertGao/pi-extensions/commit/60037d973a9e38e430b44e3c8d74eb2502881dd6)]:
+  - @herbertgao/pi-cc-extensions@1.0.27
+
 ## 2026.12.22
 
 ### Patch Changes
