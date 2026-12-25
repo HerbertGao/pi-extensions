@@ -7,14 +7,20 @@ import { homedir, hostname } from "node:os"
 import { join } from "node:path"
 
 const ASK_USER_PROMPT_EVENT = "rpiv:ask-user:prompt"
+const ASK_USER_BLOCKED_EVENT = "rpiv:ask-user:blocked"
 /** Give closed/unsupported UI calls time to finish before notifying. */
 const NEEDS_INPUT_DELAY_MS = 400
-// ponytail: fallback events lack dialog IDs; this window can merge distinct fallback prompts.
-// Replace it with dialog IDs if the event source provides them.
+// Bare fallback prompt events carry no lifecycle; drop trailing duplicates after a native span ends.
 const NEEDS_INPUT_DEDUP_MS = 1_500
 const DEFAULT_TIMEOUT_MS = 4_000
 const DEFAULT_MAX_TITLE_LENGTH = 40
+// Match CC footer cap (pi-cc-extensions FOOTER_SESSION_NAME_MAX_WIDTH) in display columns.
+const SESSION_NAME_MAX_WIDTH = 32
 const DEFAULT_MIN_DURATION_MS = 0
+
+const graphemeSegmenter = new Intl.Segmenter(undefined, {
+  granularity: "grapheme",
+})
 
 export type BarkLocale = "en" | "zh-CN" | "zh-TW"
 type NotificationEvent = "agentSettled" | "needsInput"
@@ -124,6 +130,37 @@ export function truncateTitle(text: string, maxLength: number): string {
     .slice(0, maxLength - 1)
     .join("")
     .trimEnd()}…`
+}
+
+function segmentWidth(segment: string): number {
+  const cp = segment.codePointAt(0) ?? 0
+  if (cp < 0x7f) return 1
+  if (/\p{Extended_Pictographic}/u.test(segment) || cp >= 0x2e80) return 2
+  return 1
+}
+
+/** Cap a session name to display columns so long names stay on one push line. */
+export function truncateSessionName(
+  text: string,
+  maxWidth = SESSION_NAME_MAX_WIDTH,
+): string {
+  const normalized = normalizeText(text)
+  const segments = Array.from(
+    graphemeSegmenter.segment(normalized),
+    (entry) => entry.segment,
+  )
+  if (segments.reduce((sum, part) => sum + segmentWidth(part), 0) <= maxWidth)
+    return normalized
+  const budget = maxWidth - 1
+  let used = 0
+  let out = ""
+  for (const part of segments) {
+    const width = segmentWidth(part)
+    if (used + width > budget) break
+    out += part
+    used += width
+  }
+  return `${out.trimEnd()}…`
 }
 
 /** Read the text of a message content value (string or content-part array). */
@@ -253,8 +290,25 @@ export function loadConfig(path = getConfigPath()): BarkConfig | undefined {
   }
 }
 
-export function formatBody(config: BarkConfig, cwd: string): string {
-  return `💻 ${config.machine}\n📁 ${cwd}`
+function resolveSessionName(
+  ctx: Pick<ExtensionContext, "sessionManager"> | undefined,
+  getSessionName?: () => string | undefined,
+): string {
+  try {
+    const named = getSessionName?.() ?? ctx?.sessionManager?.getSessionName?.()
+    return typeof named === "string" ? normalizeText(named) : ""
+  } catch {
+    return ""
+  }
+}
+
+export function formatBody(
+  config: BarkConfig,
+  cwd: string,
+  sessionName = "",
+): string {
+  const name = truncateSessionName(sessionName)
+  return `${name ? `🏷 ${name}\n` : ""}💻 ${config.machine}\n📁 ${cwd}`
 }
 
 export async function sendBark(
@@ -280,13 +334,16 @@ export async function sendBark(
 export default function piBark(pi: ExtensionAPI): void {
   let config: BarkConfig | undefined
   let cwd = process.cwd()
+  let context: ExtensionContext | undefined
   let userFacingSession = false
   let cachedTitle = ""
   let runStartedAt: number | null = null
   let pendingNeedsInput: ReturnType<typeof setTimeout> | undefined
-  let uiPromptActive = false
-  let lastFallbackAt = 0
+  let nativePromptActive = false
+  let fallbackPromptActive = false
+  let notifiedForCurrentWait = false
   let lastUIPromptEndAt = 0
+  const activeQuestionnaires = new Map<string, number>()
 
   const refreshTitle = (ctx: ExtensionContext | undefined): string => {
     const resolved = resolveSessionTitle(ctx, () => pi.getSessionName?.())
@@ -319,62 +376,114 @@ export default function piBark(pi: ExtensionAPI): void {
     pendingNeedsInput = undefined
   }
 
+  const isWaiting = () =>
+    nativePromptActive || fallbackPromptActive || activeQuestionnaires.size > 0
+
   const resetNeedsInput = () => {
     cancelNeedsInput()
-    uiPromptActive = false
-    lastFallbackAt = 0
+    nativePromptActive = false
+    fallbackPromptActive = false
+    notifiedForCurrentWait = false
+    activeQuestionnaires.clear()
     lastUIPromptEndAt = 0
   }
 
-  const scheduleNeedsInput = (ctx: ExtensionContext | undefined) => {
-    if (!config?.events.needsInput || !userFacingSession) return
-    cancelNeedsInput()
+  const syncNeedsInput = () => {
+    if (!isWaiting()) {
+      cancelNeedsInput()
+      notifiedForCurrentWait = false
+      return
+    }
+    if (
+      notifiedForCurrentWait ||
+      pendingNeedsInput ||
+      !config?.events.needsInput ||
+      !userFacingSession
+    )
+      return
     pendingNeedsInput = setTimeout(() => {
       pendingNeedsInput = undefined
       if (!config?.events.needsInput || !userFacingSession) return
-      if (!ctx) lastFallbackAt = Date.now()
+      // A prompt can close before its dialog ever opens; verify it is still waiting.
+      if (!isWaiting()) {
+        notifiedForCurrentWait = false
+        return
+      }
+      notifiedForCurrentWait = true
+      fallbackPromptActive = false
       const prefix =
         config.title.source === "session"
           ? `${COPY[config.locale].needsInputBody}\n`
           : ""
       void notify(
-        titleFor(ctx, "needsInput"),
-        `${prefix}${formatBody(config, cwd)}`,
+        titleFor(context, "needsInput"),
+        `${prefix}${formatBody(
+          config,
+          cwd,
+          resolveSessionName(context, () => pi.getSessionName?.()),
+        )}`,
       )
     }, NEEDS_INPUT_DELAY_MS)
   }
 
-  const unsubscribeAskUser = pi.events.on(ASK_USER_PROMPT_EVENT, () => {
-    const now = Date.now()
+  const changeQuestionnaire = (toolCallId: string, delta: number) => {
+    const next = (activeQuestionnaires.get(toolCallId) ?? 0) + delta
+    if (next > 0) activeQuestionnaires.set(toolCallId, next)
+    else activeQuestionnaires.delete(toolCallId)
+  }
+
+  const unsubscribePrompt = pi.events.on(ASK_USER_PROMPT_EVENT, () => {
     if (
-      uiPromptActive ||
-      now - lastUIPromptEndAt < NEEDS_INPUT_DEDUP_MS ||
-      now - lastFallbackAt < NEEDS_INPUT_DEDUP_MS
+      nativePromptActive ||
+      Date.now() - lastUIPromptEndAt < NEEDS_INPUT_DEDUP_MS
     )
       return
-    scheduleNeedsInput(undefined)
+    fallbackPromptActive = true
+    syncNeedsInput()
+  })
+
+  const unsubscribeBlocked = pi.events.on(ASK_USER_BLOCKED_EVENT, (payload) => {
+    const data = payload as
+      | { active?: unknown; toolCallId?: unknown }
+      | undefined
+    if (data?.active === true) {
+      // Upgrade from the unverified prompt event to authoritative blocked tracking.
+      fallbackPromptActive = false
+      changeQuestionnaire(
+        typeof data.toolCallId === "string" ? data.toolCallId : "",
+        1,
+      )
+    } else if (data?.active === false) {
+      changeQuestionnaire(
+        typeof data.toolCallId === "string" ? data.toolCallId : "",
+        -1,
+      )
+    } else return
+    syncNeedsInput()
   })
 
   // Native prompt lifecycle cancels notifications for UI calls that finish
   // without opening a dialog, or that the user answers before the grace period.
   pi.on("ui_prompt_start", (_event, ctx) => {
+    context = ctx
     cwd = ctx.cwd
-    uiPromptActive = true
+    nativePromptActive = true
+    fallbackPromptActive = false
+    // Grace period runs from when the dialog actually opens, not while its UI loads.
     cancelNeedsInput()
-    if (Date.now() - lastFallbackAt >= NEEDS_INPUT_DEDUP_MS)
-      scheduleNeedsInput(ctx)
+    syncNeedsInput()
   })
 
   pi.on("ui_prompt_end", () => {
-    uiPromptActive = false
-    lastFallbackAt = 0
+    nativePromptActive = false
     lastUIPromptEndAt = Date.now()
-    cancelNeedsInput()
+    syncNeedsInput()
   })
 
   pi.on("session_start", (_event, ctx) => {
     resetNeedsInput()
     config = loadConfig()
+    context = ctx
     cwd = ctx.cwd
     userFacingSession = ctx.hasUI
     runStartedAt = null
@@ -426,13 +535,19 @@ export default function piBark(pi: ExtensionAPI): void {
     // Await the request so a settle that races process shutdown still delivers.
     await notify(
       titleFor(ctx, "agentSettled"),
-      `${prefix}${formatBody(config, cwd)}`,
+      `${prefix}${formatBody(
+        config,
+        cwd,
+        resolveSessionName(ctx, () => pi.getSessionName?.()),
+      )}`,
     )
   })
 
   pi.on("session_shutdown", () => {
     userFacingSession = false
+    context = undefined
     resetNeedsInput()
-    unsubscribeAskUser()
+    unsubscribePrompt()
+    unsubscribeBlocked()
   })
 }

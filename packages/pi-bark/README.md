@@ -57,6 +57,8 @@ body:   ✅ 已完成 · 用时 2m14s
 
 The title is resolved when the notification is sent, so a session that is renamed or that has only just received its first message still gets the right one.
 
+Separately from `title.source`, whenever the session has an explicit Pi session name, the body also includes a `🏷 <name>` line above the machine line in both `fixed` and `session` title modes. Sessions without a name omit the line rather than falling back to the first user message. To keep long names on one push line, they are capped at 32 display columns with `…` (CJK and emoji count as two columns, matching the pi-cc-extensions footer cap).
+
 ### Short runs
 
 `minDurationMs` defaults to `0` (always notify). Raise it to skip the settle notification when the run finished faster, so one-line replies stop producing notification noise:
@@ -65,11 +67,11 @@ The title is resolved when the notification is sent, so a session that is rename
 { "minDurationMs": 30000 }
 ```
 
-`minDurationMs` never suppresses needs-input notifications. Input notifications wait 400ms so an unsupported, cancelled, or quickly answered UI call does not send a stale alert. Pending alerts are cancelled when the prompt, run, or session ends. Questionnaire fallback events use a 1.5s de-duplication window because they have no shared dialog ID; separate fallback-only prompts inside that window may be merged. Native dialogs are tracked independently.
+`minDurationMs` never suppresses needs-input notifications. Native prompt notifications wait 400ms from when the dialog actually opens (not while its UI is loading), and re-check at fire time that a prompt is still open. For `ask_user_question`, `rpiv:ask-user:blocked` tracks open questionnaires by `toolCallId`: closing or answering a questionnaire cancels its pending alert even if no dialog ever opened, and overlapping prompts produce at most one alert per continuous wait. Bare fallback prompt events (without `blocked` or native prompt events) still notify after 400ms and ignore trailing duplicates within 1.5s after a native prompt ends. Pending alerts are cancelled when the prompt, run, or session ends.
 
 Completion notifications await the Bark request before Pi finishes settling, including during session switching or exit. This can delay those operations up to `timeoutMs` (default 4 seconds). Errors and timeouts are ignored; delivery is best-effort, with no persistent queue or retries.
 
-The notification body uses `💻` for the configured machine name and `📁` for Pi's full working directory. Questionnaire text is intentionally not sent because it may contain sensitive context. Only sessions with a user-facing UI notify, so nested `pi-subagents` sessions do not create duplicate pushes.
+The notification body uses `🏷` for an explicit session name when set, `💻` for the configured machine name and `📁` for Pi's full working directory. Questionnaire text is intentionally not sent because it may contain sensitive context. Only sessions with a user-facing UI notify, so nested `pi-subagents` sessions do not create duplicate pushes.
 
 The bundled [`assets/pi-icon.png`](assets/pi-icon.png) is a 512×512 rasterization of Pi's official [square badge](https://pi.dev/favicon.svg) from the [Pi Press Kit](https://pi.dev/press-kit), suitable for Bark's iOS 15+ `icon` parameter.
 
