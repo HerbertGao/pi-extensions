@@ -548,11 +548,12 @@ export function agencyTools(
     name: "agency_register",
     label: "Agency Register",
     description:
-      "Register catalog personas as session-scoped pi-subagents agent types and return the type names to pass as `subagent_type` to Agent. The persona's body becomes the type's system prompt, its card name becomes the agent's label, and its card color becomes the badge — so a seat shows as its persona instead of general-purpose. `tools: \"none\"` gives the type no tools at all (advisory seats); the default `\"builtin\"` keeps pi's built-in tools. Types vanish at the next session start and never shadow agents loaded from files. Needs pi-subagents on the session's event bus; if it is missing or too old the call fails and a seat can still be given the persona file's absolute path instead.",
+      "Register catalog personas as session-scoped pi-subagents agent types and return the type names to pass as `subagent_type` to Agent. Each text line prints the exact subagent_type in quotes; the color and tools beside it are metadata, not part of the type name. The persona's body becomes the type's system prompt, its card name becomes the agent's label, and its card color becomes the badge — so a seat shows as its persona instead of general-purpose. `tools: \"none\"` gives the type no tools at all (advisory seats); the default `\"builtin\"` keeps pi's built-in tools. Types vanish at the next session start and never shadow agents loaded from files. Needs pi-subagents on the session's event bus; if it is missing or too old the call fails and a seat can still be given the persona file's absolute path instead.",
     promptSnippet: "Seat catalog personas as labeled, colored agent types",
     prepareArguments: dropPlaceholders,
     promptGuidelines: [
       "For Agency Agents personas, use agency_search to pick the seat, agency_register to turn it into a session-scoped agent type, and one Agent call per seat with that type; without registration the call carries the persona's absolute path instead. Reach for agency_dispatch only for bulk work that does not need a run per row.",
+      "After agency_register, pass only its exact quoted type name as subagent_type; the color and tools shown beside it are metadata, never part of the type name.",
     ],
     parameters: Type.Object({
       personas: Type.Array(Type.String(), {
@@ -624,10 +625,10 @@ export function agencyTools(
         results
           .map(
             (result) =>
-              `- ${result.persona} → subagent_type: ${result.type}${result.color ? ` (${result.color})` : ""} [${result.tools}]`,
+              `- ${result.persona} → subagent_type=${JSON.stringify(result.type)} (color=${result.color ?? "none"}, tools=${result.tools})`,
           )
           .join("\n") +
-        "\n\nTypes vanish at the next session start; after a session switch or resume, register again before spawning."
+        "\n\nPass only the quoted value as subagent_type (color and tools are metadata, not part of the type). Types vanish at the next session start; after a session switch or resume, register again before spawning."
       return {
         content: [{ type: "text", text }],
         details: {},
