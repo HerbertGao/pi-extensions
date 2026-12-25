@@ -471,7 +471,11 @@ test("register turns personas into session-scoped agent types", async () => {
   ])
   assert.match(
     (result.content as any)[0].text,
-    /- specialized\/specialized-mcp-builder\.md → subagent_type: MCP Builder \(indigo\) \[none\]/,
+    /- specialized\/specialized-mcp-builder\.md → subagent_type="MCP Builder" \(color=indigo, tools=none\)/,
+  )
+  assert.match(
+    (result.content as any)[0].text,
+    /- engineering\/engineering-backend-architect\.md → subagent_type="Backend Architect" \(color=none, tools=none\)/,
   )
   // The lifecycle line is the surface a resumed conversation re-reads.
   assert.match(
