@@ -13,6 +13,7 @@ import piBark, {
   notificationTitle,
   resolveLocale,
   resolveSessionTitle,
+  truncateSessionName,
   truncateTitle,
 } from "../src/index.ts"
 
@@ -94,6 +95,7 @@ test("notifies only user-facing sessions when Pi settles or asks a question", as
 
     await handlers.get("session_shutdown")?.({}, ctx)
     assert.equal(busHandlers.has("rpiv:ask-user:prompt"), false)
+    assert.equal(busHandlers.has("rpiv:ask-user:blocked"), false)
     assert.equal(resolveLocale("zh-Hant-HK"), "zh-TW")
     assert.equal(notificationTitle("zh-TW", "needsInput"), "🟡 Pi 等你回覆")
     assert.equal(notificationTitle("en", "agentSettled"), "✅ Pi finished")
@@ -223,7 +225,7 @@ test("prefers Pi's session name over the first user message", async () => {
     assert.equal(h.requests[0]?.body.get("title"), "Fix the flaky test")
     assert.equal(
       h.requests[0]?.body.get("body"),
-      `🟡 需要你回复\n💻 MacBook Pro M1 Max\n📁 ${CWD}`,
+      `🟡 需要你回复\n🏷 Fix the flaky test\n💻 MacBook Pro M1 Max\n📁 ${CWD}`,
     )
   } finally {
     h.dispose()
@@ -395,6 +397,48 @@ test("resolveSessionTitle walks name, then first non-empty user message", () => 
   )
 })
 
+test("truncateSessionName caps display columns without splitting emoji clusters", () => {
+  assert.equal(truncateSessionName("short name"), "short name")
+  assert.equal(truncateSessionName("a".repeat(40)), `${"a".repeat(31)}…`)
+  assert.equal(truncateSessionName("一".repeat(20)), `${"一".repeat(15)}…`)
+  assert.equal(truncateSessionName("😀".repeat(20)), `${"😀".repeat(15)}…`)
+  assert.equal(truncateSessionName("1️⃣".repeat(20)), `${"1️⃣".repeat(15)}…`)
+  assert.equal(
+    truncateSessionName("가".repeat(20).normalize("NFD")),
+    `${"가".repeat(15).normalize("NFD")}…`,
+  )
+})
+
+test("a bare fallback alert does not suppress later waits in the same run", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 })
+  const h = createHarness({ config: { events: { agentSettled: false } } })
+  try {
+    await h.handlers.get("session_start")?.({}, h.ctx)
+
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 1)
+
+    // A second bare fallback prompt after the dedup window notifies again.
+    t.mock.timers.tick(1_500)
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 2)
+
+    // A later native prompt after another bare fallback also notifies.
+    t.mock.timers.tick(1_500)
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 3)
+    t.mock.timers.tick(1_500)
+    await h.handlers.get("ui_prompt_start")?.({ kind: "confirm" }, h.ctx)
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 4)
+  } finally {
+    h.dispose()
+  }
+})
+
 test("cancels pending input notifications when a run or session ends", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 })
   const h = createHarness({ config: { events: { agentSettled: false } } })
@@ -530,6 +574,113 @@ test("a new session clears pending input state and resolves the live session nam
     assert.equal(h.requests.length, 1)
     assert.equal(h.requests[0]?.body.get("title"), "renamed B")
     assert.ok(h.requests[0]?.body.get("body")?.includes("/fake/B"))
+  } finally {
+    h.dispose()
+  }
+})
+
+test("adds a session name line only when the session has an explicit name", async () => {
+  const options: { sessionName?: string; userMessages?: string[] } = {
+    userMessages: ["first message"],
+  }
+  const h = createHarness(options)
+  try {
+    await h.handlers.get("session_start")?.({}, h.ctx)
+    await h.handlers.get("agent_settled")?.({}, h.ctx)
+    assert.equal(
+      h.requests[0]?.body.get("body"),
+      `💻 MacBook Pro M1 Max\n📁 ${CWD}`,
+    )
+
+    options.sessionName = "  发布\n准备  "
+    await h.handlers.get("agent_settled")?.({}, h.ctx)
+    assert.equal(
+      h.requests[1]?.body.get("body"),
+      `🏷 发布 准备\n💻 MacBook Pro M1 Max\n📁 ${CWD}`,
+    )
+  } finally {
+    h.dispose()
+  }
+})
+
+test("cancels needs-input alerts when blocked questionnaires close before or after opening", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 })
+  const h = createHarness({ config: { events: { agentSettled: false } } })
+  try {
+    await h.handlers.get("session_start")?.({}, h.ctx)
+
+    // Settled while the questionnaire UI is still loading: no dialog ever opens.
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({ toolCallId: "q1" })
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: true,
+      toolCallId: "q1",
+    })
+    t.mock.timers.tick(100)
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: false,
+      toolCallId: "q1",
+    })
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 0)
+
+    // Two overlapping questionnaires: closing one keeps waiting on the other.
+    for (const toolCallId of ["q2", "q3"]) {
+      h.busHandlers.get("rpiv:ask-user:prompt")?.({ toolCallId })
+      h.busHandlers.get("rpiv:ask-user:blocked")?.({
+        active: true,
+        toolCallId,
+      })
+    }
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 1)
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: false,
+      toolCallId: "q2",
+    })
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 1)
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: false,
+      toolCallId: "q3",
+    })
+
+    // Once all waits end, a later prompt notifies again.
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({ toolCallId: "q4" })
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: true,
+      toolCallId: "q4",
+    })
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 2)
+  } finally {
+    h.dispose()
+  }
+})
+
+test("runs the native grace period from dialog start instead of an earlier loading prompt", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 })
+  const h = createHarness({ config: { events: { agentSettled: false } } })
+  try {
+    await h.handlers.get("session_start")?.({}, h.ctx)
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({ toolCallId: "q1" })
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: true,
+      toolCallId: "q1",
+    })
+    t.mock.timers.tick(300)
+    await h.handlers.get("ui_prompt_start")?.({ kind: "custom" }, h.ctx)
+
+    // Old fallback timer would have fired at 400ms; native start restarts it.
+    t.mock.timers.tick(150)
+    assert.equal(h.requests.length, 0)
+    t.mock.timers.tick(260)
+    assert.equal(h.requests.length, 1)
+
+    await h.handlers.get("ui_prompt_end")?.({}, h.ctx)
+    h.busHandlers.get("rpiv:ask-user:blocked")?.({
+      active: false,
+      toolCallId: "q1",
+    })
   } finally {
     h.dispose()
   }
