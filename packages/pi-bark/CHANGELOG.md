@@ -1,5 +1,11 @@
 # @herbertgao/pi-bark
 
+## 0.2.3
+
+### Patch Changes
+
+- [#514](https://github.com/HerbertGao/pi-extensions/pull/514) [`1871b0a`](https://github.com/HerbertGao/pi-extensions/commit/1871b0aa5295de273cd98fe3cc84d2ac34fc4e3e) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Show the explicit session name as a `🏷` body line (capped at 32 display columns with an ellipsis) and track `rpiv:ask-user:blocked` lifecycles so needs-input alerts re-check that a prompt is still open before firing.
+
 ## 0.2.2
 
 ### Patch Changes
