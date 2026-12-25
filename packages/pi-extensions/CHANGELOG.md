@@ -1,5 +1,14 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.24
+
+### Patch Changes
+
+- [#512](https://github.com/HerbertGao/pi-extensions/pull/512) [`c80ada9`](https://github.com/HerbertGao/pi-extensions/commit/c80ada9a8bff68585a67dbe8d56feb5fd5d8dba4) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Stop `agency_register` text output placing `(color)` and `[tools]` directly after `subagent_type` (e.g. `subagent_type: X (slate) [none]`), which models read as part of the type name and passed verbatim to `Agent` — silently falling back to `general-purpose`, losing the registered persona and `tools: "none"` surface. Lines now emit `subagent_type="..."` with explicit `color=` / `tools=` metadata, and `promptGuidelines` / tool description state that only the quoted value belongs in `subagent_type`.
+
+- Updated dependencies [[`c80ada9`](https://github.com/HerbertGao/pi-extensions/commit/c80ada9a8bff68585a67dbe8d56feb5fd5d8dba4)]:
+  - @herbertgao/pi-agency@0.1.6
+
 ## 2026.12.23
 
 ### Patch Changes
