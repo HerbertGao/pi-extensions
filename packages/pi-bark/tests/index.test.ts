@@ -402,6 +402,41 @@ test("truncateSessionName caps display columns without splitting emoji clusters"
   assert.equal(truncateSessionName("a".repeat(40)), `${"a".repeat(31)}…`)
   assert.equal(truncateSessionName("一".repeat(20)), `${"一".repeat(15)}…`)
   assert.equal(truncateSessionName("😀".repeat(20)), `${"😀".repeat(15)}…`)
+  assert.equal(truncateSessionName("1️⃣".repeat(20)), `${"1️⃣".repeat(15)}…`)
+  assert.equal(
+    truncateSessionName("가".repeat(20).normalize("NFD")),
+    `${"가".repeat(15).normalize("NFD")}…`,
+  )
+})
+
+test("a bare fallback alert does not suppress later waits in the same run", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 })
+  const h = createHarness({ config: { events: { agentSettled: false } } })
+  try {
+    await h.handlers.get("session_start")?.({}, h.ctx)
+
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 1)
+
+    // A second bare fallback prompt after the dedup window notifies again.
+    t.mock.timers.tick(1_500)
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 2)
+
+    // A later native prompt after another bare fallback also notifies.
+    t.mock.timers.tick(1_500)
+    h.busHandlers.get("rpiv:ask-user:prompt")?.({})
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 3)
+    t.mock.timers.tick(1_500)
+    await h.handlers.get("ui_prompt_start")?.({ kind: "confirm" }, h.ctx)
+    t.mock.timers.tick(500)
+    assert.equal(h.requests.length, 4)
+  } finally {
+    h.dispose()
+  }
 })
 
 test("cancels pending input notifications when a run or session ends", async (t) => {

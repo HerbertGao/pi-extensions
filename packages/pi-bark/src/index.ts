@@ -132,11 +132,33 @@ export function truncateTitle(text: string, maxLength: number): string {
     .trimEnd()}…`
 }
 
+function codePointWidth(cp: number): number {
+  if (cp < 0x1100) return 1
+  return cp <= 0x115f ||
+    cp === 0x2329 ||
+    cp === 0x232a ||
+    (cp >= 0x2e80 && cp <= 0xa4cf && cp !== 0x303f) ||
+    (cp >= 0xac00 && cp <= 0xd7a3) ||
+    (cp >= 0xf900 && cp <= 0xfaff) ||
+    (cp >= 0xfe10 && cp <= 0xfe19) ||
+    (cp >= 0xfe30 && cp <= 0xfe6f) ||
+    (cp >= 0xff00 && cp <= 0xff60) ||
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    (cp >= 0x20000 && cp <= 0x3fffd)
+    ? 2
+    : 1
+}
+
 function segmentWidth(segment: string): number {
-  const cp = segment.codePointAt(0) ?? 0
-  if (cp < 0x7f) return 1
-  if (/\p{Extended_Pictographic}/u.test(segment) || cp >= 0x2e80) return 2
-  return 1
+  if (/[\u20e3\ufe0f]|\p{Extended_Pictographic}/u.test(segment)) return 2
+  let width = 0
+  for (const char of segment) {
+    const cp = char.codePointAt(0) ?? 0
+    // Combining marks and medial/final Hangul jamo add no cells to their base.
+    if (/\p{Mark}/u.test(char) || (cp >= 0x1160 && cp <= 0x11ff)) continue
+    width += codePointWidth(cp)
+  }
+  return width
 }
 
 /** Cap a session name to display columns so long names stay on one push line. */
@@ -342,6 +364,7 @@ export default function piBark(pi: ExtensionAPI): void {
   let nativePromptActive = false
   let fallbackPromptActive = false
   let notifiedForCurrentWait = false
+  let lastFallbackAt = 0
   let lastUIPromptEndAt = 0
   const activeQuestionnaires = new Map<string, number>()
 
@@ -385,6 +408,7 @@ export default function piBark(pi: ExtensionAPI): void {
     fallbackPromptActive = false
     notifiedForCurrentWait = false
     activeQuestionnaires.clear()
+    lastFallbackAt = 0
     lastUIPromptEndAt = 0
   }
 
@@ -409,8 +433,11 @@ export default function piBark(pi: ExtensionAPI): void {
         notifiedForCurrentWait = false
         return
       }
-      notifiedForCurrentWait = true
+      const tracked = nativePromptActive || activeQuestionnaires.size > 0
       fallbackPromptActive = false
+      // Tracked prompts dedup by continuous-wait state; bare fallbacks by time.
+      notifiedForCurrentWait = tracked
+      if (!tracked) lastFallbackAt = Date.now()
       const prefix =
         config.title.source === "session"
           ? `${COPY[config.locale].needsInputBody}\n`
@@ -433,9 +460,11 @@ export default function piBark(pi: ExtensionAPI): void {
   }
 
   const unsubscribePrompt = pi.events.on(ASK_USER_PROMPT_EVENT, () => {
+    const now = Date.now()
     if (
       nativePromptActive ||
-      Date.now() - lastUIPromptEndAt < NEEDS_INPUT_DEDUP_MS
+      now - lastUIPromptEndAt < NEEDS_INPUT_DEDUP_MS ||
+      now - lastFallbackAt < NEEDS_INPUT_DEDUP_MS
     )
       return
     fallbackPromptActive = true
@@ -469,13 +498,16 @@ export default function piBark(pi: ExtensionAPI): void {
     cwd = ctx.cwd
     nativePromptActive = true
     fallbackPromptActive = false
-    // Grace period runs from when the dialog actually opens, not while its UI loads.
-    cancelNeedsInput()
-    syncNeedsInput()
+    if (Date.now() - lastFallbackAt >= NEEDS_INPUT_DEDUP_MS) {
+      // Grace period runs from when the dialog opens, not while its UI loads.
+      cancelNeedsInput()
+      syncNeedsInput()
+    }
   })
 
   pi.on("ui_prompt_end", () => {
     nativePromptActive = false
+    lastFallbackAt = 0
     lastUIPromptEndAt = Date.now()
     syncNeedsInput()
   })
