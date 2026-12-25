@@ -1,5 +1,12 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.25
+
+### Patch Changes
+
+- Updated dependencies [[`1871b0a`](https://github.com/HerbertGao/pi-extensions/commit/1871b0aa5295de273cd98fe3cc84d2ac34fc4e3e)]:
+  - @herbertgao/pi-bark@0.2.3
+
 ## 2026.12.24
 
 ### Patch Changes
