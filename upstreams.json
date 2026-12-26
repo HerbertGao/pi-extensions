@@ -22,13 +22,13 @@
     {
       "name": "impeccable",
       "repository": "https://github.com/pbakaus/impeccable",
-      "reviewedCommit": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+      "reviewedCommit": "2160106898cabc7f9ba307d0dc02f1facd055cd2",
       "watch": "npm"
     },
     {
       "name": "NVlabs SoL-Pi",
       "repository": "https://github.com/NVlabs/SoL-Pi",
-      "reviewedCommit": "d3a1fab9d18da573abcb3a2660cd60417f190d1d",
+      "reviewedCommit": "9f549646f846df9a8c51980eaf0a399c31bc58d2",
       "watch": "commits"
     }
   ],
