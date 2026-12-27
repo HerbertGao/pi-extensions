@@ -1,5 +1,12 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.26
+
+### Patch Changes
+
+- Updated dependencies [[`b8430d8`](https://github.com/HerbertGao/pi-extensions/commit/b8430d8bc927c5ea3b30ccb5e797b752ba750ad4)]:
+  - @herbertgao/pi-impeccable@0.8.1
+
 ## 2026.12.25
 
 ### Patch Changes

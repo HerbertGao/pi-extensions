@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.8.1
+
+### Patch Changes
+
+- [#517](https://github.com/HerbertGao/pi-extensions/pull/517) [`b8430d8`](https://github.com/HerbertGao/pi-extensions/commit/b8430d8bc927c5ea3b30ccb5e797b752ba750ad4) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Sync the vendored Impeccable skill to upstream 4.13.21, including critique alignment guidance and engine 0.1.56 checksums.
+
 ## 0.8.0
 
 ### Minor Changes
