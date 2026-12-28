@@ -1,5 +1,12 @@
 # @herbertgao/pi-extensions
 
+## 2026.12.27
+
+### Patch Changes
+
+- Updated dependencies [[`0041a29`](https://github.com/HerbertGao/pi-extensions/commit/0041a29484207455d5366fe84a4934db2b77adc3)]:
+  - @herbertgao/pi-cc-extensions@1.0.27
+
 ## 2026.12.26
 
 ### Patch Changes
