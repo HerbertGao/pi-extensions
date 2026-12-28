@@ -1,5 +1,11 @@
 # @herbertgao/pi-cc-extensions
 
+## 1.0.28-local.1
+
+### Patch Changes
+
+- [#520](https://github.com/HerbertGao/pi-extensions/pull/520) [`0041a29`](https://github.com/HerbertGao/pi-extensions/commit/0041a29484207455d5366fe84a4934db2b77adc3) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Replay onto upstream pi-cc-extensions 1.0.28: settled codemode and ask_user_question collapsed output is cached for smoother rendering, and compact mode defers lazy-container child reads to avoid Pi-Bolt re-entry stack overflows, while keeping local mouse policy and write-diff cooperation.
+
 ## 1.0.27-local.2
 
 ### Patch Changes
