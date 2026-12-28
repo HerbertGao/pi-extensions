@@ -74,10 +74,10 @@
 	},
 	"x-upstream": {
 		"package": "pi-cc-extensions",
-		"version": "1.0.27",
-		"reviewedVersion": "1.0.27",
+		"version": "1.0.28",
+		"reviewedVersion": "1.0.28",
 		"repository": "https://github.com/minuque/pi-cc-extensions",
-		"commit": "41431d878c212aa86ac4db5fb0e5b07e1bbb26ee",
+		"commit": "d8136b1570b5764167895effeb96c04af558475e",
 		"trackVersion": true
 	}
 }
