@@ -280,6 +280,12 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
 
+### 2026-12-29 issue #522 review
+
+Release updates only. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.28`, `pi-impeccable` `4.13.21`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi stays at review cursor `9f549646f846`. The optional Graphify PyPI companion advances to `0.9.137`. No new optional product is imported. Unpublished commits after these npm and PyPI releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- graphifyy: **version pin** `0.9.137` in `pins/graphifyy` (sdist sha256 `0492f3ddc3b1683611dfe41f7c6d1254a72fac251c4f7bb0d9b17e32f7c7f530`, wheel sha256 `29480176e69f2002207f772ab022d1b898634518f740f24dbb9256d6f697fc4c`). PyPI latest is that release and it is not yanked. License expression stays Apache-2.0. Requires Python `>=3.11.5,<3.15`. The package stays out of the npm aggregate. `0.9.137` adds a Blood AST extractor with dotted-call dispatch and constructor call-edge fixes; it also bumps the `pypdf` floor for a CMap DoS fix. AST cache schema stays `72`; Blood cached extractions re-run on the first build after upgrading because extractor output is namespaced by version, and other languages do not re-extract. Installing and running the CLI stays outside `bun run check`.
+
 ### 2026-12-28 issue #519 review
 
 Release updates. Imported package baselines advance for `pi-cc-extensions` `1.0.28`. `pi-impeccable` stays `4.13.21`, `pi-subagents` stays `0.27.0`, and `sol-pi` stays `0.1.0`. SoL-Pi stays at review cursor `9f549646f846`. The optional Graphify PyPI companion advances to `0.9.136`. No new optional product is imported. Unpublished commits after these npm and PyPI releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
