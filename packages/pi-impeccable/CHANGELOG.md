@@ -1,5 +1,11 @@
 # @herbertgao/pi-impeccable
 
+## 0.8.2
+
+### Patch Changes
+
+- [#526](https://github.com/HerbertGao/pi-extensions/pull/526) [`74c00ae`](https://github.com/HerbertGao/pi-extensions/commit/74c00ae77947ae280bf0fea3574c3c2113727a12) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Sync the vendored Impeccable skill to upstream 4.13.22, including refreshed critique and audit playbooks and engine 0.1.57 checksums, while keeping the local live-browser fixes.
+
 ## 0.8.1
 
 ### Patch Changes
