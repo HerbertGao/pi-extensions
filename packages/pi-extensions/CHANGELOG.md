@@ -1,5 +1,11 @@
 # @herbertgao/pi-extensions
 
+## 2027.1.0
+
+### Patch Changes
+
+- [#532](https://github.com/HerbertGao/pi-extensions/pull/532) [`c46ba8e`](https://github.com/HerbertGao/pi-extensions/commit/c46ba8ec8d3abc1c0c6873e959a744313905d884) Thanks [@HerbertGao](https://github.com/HerbertGao)! - Bump bundled `@narumitw/pi-caffeinate` to 0.49.26 and promote `@narumitw/pi-tui-kit` to `^0.81.0`. Pin optional Graphify PyPI `graphifyy` to 0.9.140 outside the npm aggregate.
+
 ## 2026.12.30
 
 ### Patch Changes
