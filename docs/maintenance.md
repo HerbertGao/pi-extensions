@@ -260,7 +260,7 @@ The aggregate package also pins the following npm packages under their original 
 | ------------------------------------ | --------- | -------------------------- |
 | `@dietrichgebert/ponytail`           | `5.4.0`   | `DietrichGebert/ponytail`  |
 | `@juicesharp/rpiv-ask-user-question` | `2.16.0`  | `juicesharp/rpiv-mono`     |
-| `@narumitw/pi-caffeinate`            | `0.49.25` | `narumiruna/pi-extensions` |
+| `@narumitw/pi-caffeinate`            | `0.49.26` | `narumiruna/pi-extensions` |
 | `@tifan/pi-copy-response`            | `0.2.7`   | `tifandotme/pi-extensions` |
 | `@tifan/pi-handoff`                  | `2.2.2`   | `tifandotme/pi-extensions` |
 | `@tifan/pi-mermaid-open`             | `0.2.2`   | `tifandotme/pi-extensions` |
@@ -279,6 +279,14 @@ On Pi 0.99.0+, the aggregate uses Pi's host-provided packages and native MCP imp
 `pi-lens`, `pi-provider-qoder`, `@narumitw/pi-btw`, `@pi-plugins/fast-mode`, `pi-typesafe`, `@estebanforge/pi-antigravity-bridge`, and `pi-commandcode-provider` are no longer bundled. Install them with `pi install npm:<package>` when needed. Dropping the earlier five removes promoted `@ast-grep/cli`, `@ast-grep/napi`, `pidusage`, `vscode-jsonrpc`, optional `web-tree-sitter`, and `@typesafe-ai/sdk` from the aggregate manifest. Dropping the Antigravity bridge also removes promoted `@estebanforge/pi-ask-shared` and `@estebanforge/pi-tui-dialogs`. `pi-web-access` stays bundled; `scripts/aggregate-bundle.mjs` strips its npm-shipped marketing assets (`pi-web-fetch-demo.mp4`, `banner.png`) during `prepack` so the packed tarball keeps search and fetch without those files.
 
 The `@narumitw/pi-caffeinate@0.49.9` companion is accepted as a direct MIT package. Its macOS entry uses the built-in `caffeinate` inhibitor and exposes `/caffeinate` mode/status controls; its `dbus-native@^0.16.0` dependency remains an unbundled promoted runtime dependency for Linux support. Node uses the existing socket transport; Bun on Linux/macOS can automatically use FFI and a per-connection reader thread, falling back when unavailable. This conditional addition was disclosed and accepted; no daemon or build step is installed.
+
+### 2027-01-01 issue #531 review (monitor refresh 2027-01-02)
+
+Release updates. Imported package baselines stay at reviewed versions for `pi-cc-extensions` `1.0.28`, `pi-impeccable` `4.13.22`, `pi-subagents` `0.27.0`, and `sol-pi` `0.1.0`. SoL-Pi stays at review cursor `9f549646f846`. The optional Graphify PyPI companion advances to `0.9.140`. No new optional product is imported. Unpublished commits after these npm and PyPI releases are not imported. The workspace lock stays Pi `1.5.0`. Host peers stay `*`.
+
+- `@narumitw/pi-caffeinate`: **version pin** `0.49.26` (integrity `sha512-ty/tLxyebhYlcnqSfn7ygMx8Su2lrNfFPO24gKDdGFYxLIZgOwcKtnkMFG9RnAbWDKgs1mq7Rva+RAQHrY4tVQ==`). npm publishes no gitHead. MIT, Pi entry `./dist/index.ts`. Promote `@narumitw/pi-tui-kit@^0.81.0`. Published extension logic is unchanged aside from a D-Bus teardown comment removal and an empty `uninhibit` catch cleanup; the release tracks `@narumitw/pi-tui-kit@0.81.0`. `dbus-native` stays `^0.16.3`. Live D-Bus sessions and the macOS `caffeinate` inhibitor stay an external-validation boundary.
+- pi-tui-kit: the promoted range advances to `@narumitw/pi-tui-kit@^0.81.0` for caffeinate. Resolved `0.81.0` (integrity `sha512-YPVtM6SCoW0y290U9MfbF2LpuyfWuRaEFVmeLQZ9FWfrqd6Vp63lS6UNe/pbAdZBK9p0veuOrDiXoevv7/Fx9A==`). MIT. These widgets stay unregistered aggregate extensions. Clicking them inside a live Pi editor stays an external-validation boundary.
+- graphifyy: **version pin** `0.9.140` in `pins/graphifyy` (sdist sha256 `2335bbdeb51299e0bd48af51cab7b54e63201abbb79f3637fb0e216f68beccbb`, wheel sha256 `da6c54ee7393978771b4cdc0499d52968f3bee65a86a28a1e53b40ea783bc95b`). PyPI latest is that release and it is not yanked. License expression stays Apache-2.0. Requires Python `>=3.11.5,<3.15`. The package stays out of the npm aggregate. AST cache schema advances to `75` for Lua function-as-assignment extraction and `require`-based imports (#6335), Swift freshly constructed-instance method binding (#6436), and Java local-variable type references (#6430); warm caches re-extract those inputs on the first build after upgrading. CLI, build, detect, and extraction hardening in the same release need no schema bump for languages unaffected by those extraction changes. Installing and running the CLI stays outside `bun run check`.
 
 ### 2026-12-31 issue #528 review
 

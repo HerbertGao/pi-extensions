@@ -27,7 +27,7 @@ test("a newer graphifyy release opens the tracking issue", () => {
     readFileSync(new URL("../pins/graphifyy", import.meta.url), "utf8"),
     "graphifyy",
   )
-  assert.equal(pinned, "0.9.139")
+  assert.equal(pinned, "0.9.140")
 
   const releaseUpdates = []
   const errors = []
@@ -36,10 +36,10 @@ test("a newer graphifyy release opens the tracking issue", () => {
     releaseUpdates,
     errors,
     { package: "graphifyy", version: pinned },
-    "0.9.140",
+    "0.9.141",
   )
   assert.deepEqual(releaseUpdates, [
-    "`graphifyy`: PyPI is `0.9.140` (pinned `0.9.139`).",
+    "`graphifyy`: PyPI is `0.9.141` (pinned `0.9.140`).",
   ])
   assert.equal(issueSyncAction(releaseUpdates, errors), "open")
 
@@ -88,7 +88,7 @@ test("graphifyy is a pypi pin outside the npm aggregate", () => {
   assert.deepEqual(errors, [])
   assert.deepEqual(
     pypi.map((entry) => [entry.package, entry.version, entry.watch]),
-    [["graphifyy", "0.9.139", "pypi"]],
+    [["graphifyy", "0.9.140", "pypi"]],
   )
 
   const vendored = validate([], monitor, {
